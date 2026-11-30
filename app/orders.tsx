@@ -6,8 +6,9 @@ import * as Clipboard from 'expo-clipboard';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button, Empty, LoginNotice, Page as PageView, Status } from '../src/components/common/ui';
 import { OrderListCard } from '../src/components/orders/OrderListCard';
+import { BuyerReturnAction } from '../src/components/orders/BuyerReturnAction';
 import { CancelOrderForm } from '../src/components/orders/CancelOrderForm';
-import { buyerCancellationReason } from '../src/services/order-cancellation';
+import { buyerCancellationReason, canCancelOrder } from '../src/services/order-cancellation';
 import { errorMessage, request } from '../src/services/api';
 import { orderStatusLabels } from '../src/services/order-detail';
 import { queryClient, useAuth } from '../src/stores/auth';
@@ -39,12 +40,13 @@ export default function Orders() {
   };
   return <PageView title={checkoutGroupId ? 'Đơn hàng vừa đặt' : status ? statusLabel[status] ?? 'Đơn hàng' : 'Đơn hàng của tôi'} back footerTab="member">{!user ? <LoginNotice /> : <View style={s.padded}>{!!reviewingOrder?.items?.length && <ReviewDialog key={`${user.id}/${reviewingOrder.id}`} items={reviewingOrder.items} onDismiss={() => setReviewingOrder(null)} />}<Status loading={query.isLoading} error={query.error} retry={() => void query.refetch()} />{query.data?.items.length === 0 && <Empty text="Chưa có đơn hàng" />}
     {query.data?.items.map(order => <View key={order.id} style={{ gap: 10 }}><OrderListCard order={order} busy={cancel.isPending && cancel.variables?.id === order.id} copied={copied === order.id}
+      returnAction={['DELIVERED','COMPLETED'].includes(order.status) && ['PAID','PARTIALLY_REFUNDED'].includes(order.paymentStatus) ? <BuyerReturnAction orderId={order.id} onPress={() => router.push({ pathname: '/refund/[id]',params: { id: order.id } })} /> : undefined}
       onCopy={() => void copy(order)} onDetails={() => details(order.id)}
       onCancel={() => { if (!cancel.isPending && !query.isFetching) { cancel.reset(); setCancellingId(order.id); } }}
       onReview={() => setReviewingOrder(order)}
       onBuyAgain={() => { const productId = order.items?.[0]?.productId; if (productId) router.push({ pathname: '/product/[id]', params: { id: productId } }); else details(order.id); }}
       onStore={slug => router.push({ pathname: '/dai-ly/[slug]', params: { slug } })} />
-      {cancellingId === order.id && order.status === 'PENDING' && order.paymentStatus === 'UNPAID' && <CancelOrderForm key={`${user?.id}/${order.id}`} busy={cancel.isPending || query.isFetching} error={cancel.error ? errorMessage(cancel.error) : undefined} onDismiss={() => { if (!cancel.isPending) setCancellingId(null); }} onSubmit={reason => { if (!cancel.isPending && !query.isFetching) cancel.mutate({ id: order.id, reason }); }} />}
+      {cancellingId === order.id && canCancelOrder(order) && <CancelOrderForm key={`${user?.id}/${order.id}`} busy={cancel.isPending || query.isFetching} error={cancel.error ? errorMessage(cancel.error) : undefined} onDismiss={() => { if (!cancel.isPending) setCancellingId(null); }} onSubmit={reason => { if (!cancel.isPending && !query.isFetching) cancel.mutate({ id: order.id, reason }); }} />}
     </View>)}
     {query.data && query.data.totalPages > 1 && <View style={s.between}><Button title="Trước" disabled={page === 1} onPress={() => setPage(page - 1)} /><Text>{page}/{query.data.totalPages}</Text><Button title="Sau" disabled={page === query.data.totalPages} onPress={() => setPage(page + 1)} /></View>}
   </View>}</PageView>;

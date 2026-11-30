@@ -16,10 +16,11 @@ vi.mock('../src/components/orders/OrderShippingAddress', () => ({ OrderShippingA
 export const order: Order = { id: 'order', orderCode: 'BCA123', status: 'PENDING', paymentStatus: 'UNPAID', createdAt: '2026-11-10T08:00:00Z', subtotal: 100000, discountAmount: 10000, shippingFee: 30000, shippingDiscountAmount: 20000, totalAmount: 100000, recipientName: 'Người nhận', recipientPhone: '0912345678', shippingAddress: '123 Nguyễn Huệ, TP Hồ Chí Minh', paymentMethod: 'COD', items: [{ id: 'item', productName: 'Tai nghe', variantName: 'Trắng', imageUrl: 'https://example.test/image.jpg', quantity: 2, unitPrice: 50000, totalPrice: 90000, storeId: 'store', storeName: 'Phong Vũ', storeSlug: 'phong-vu' }], shipments: [{ id: 'ship', carrier: 'Carrier', trackingCode: 'TRACK123', status: 'SHIPPING', shippedAt: null, deliveredAt: null }], history: [{ oldStatus: '', newStatus: 'PENDING', note: 'Tạo đơn hàng', createdAt: '2026-11-10T08:00:00Z' }, { oldStatus: 'PENDING', newStatus: 'CONFIRMED', note: 'Ghi chú lịch sử cần giữ', createdAt: '2026-11-10T09:00:00Z' }] };
 const callbacks = () => ({ onBack: vi.fn(), onCancel: vi.fn(), onRefund: vi.fn(), onReview: vi.fn(), onStore: vi.fn() });
 beforeEach(() => { state.width = 1200; state.actions = {}; });
-it.each(['PENDING', 'CONFIRMED', 'READY', 'SHIPPING', 'COMPLETED'])('uses the same four progress stages for %s', status => {
+it.each(['PENDING', 'CONFIRMED', 'READY', 'SHIPPING', 'DELIVERED', 'COMPLETED'])('uses four progress stages and merges legacy delivery for %s', status => {
   const html = renderToStaticMarkup(<OrderDetailView order={{ ...order, status }} {...callbacks()} />);
   const progress = html.split('Trạng thái đơn hàng')[1].split('Thông tin nhận hàng')[0];
   expect(progress).toMatch(/Chờ xác nhận.*Chờ giao hàng.*Đang giao.*Hoàn thành/);
+  expect(progress).not.toContain('Đã giao');
   expect(progress).not.toContain('Đã xác nhận');
 });
 it('records successful placement and does not invent shop confirmation', () => {
@@ -64,9 +65,14 @@ it.each(['CANCELLED', 'REFUNDED'])('never shows an order-success banner for %s',
   expect(html).not.toContain('Đặt hàng thành công!'); expect(html).toContain('Lịch sử đơn hàng'); expect(state.actions['Hủy đơn hàng']).toBeUndefined();
 });
 it('allows reviews and refund requests only in their supported states', () => {
-  const c = callbacks(); renderToStaticMarkup(<OrderDetailView order={{ ...order, status: 'COMPLETED', paymentStatus: 'PAID' }} {...c} />);
-  state.actions['Yêu cầu hoàn tiền'](); state.actions['Đánh giá Tai nghe']();
+  const c = callbacks(); renderToStaticMarkup(<OrderDetailView order={{ ...order, status: 'COMPLETED', paymentStatus: 'PAID' }} canReturn {...c} />);
+  state.actions['Trả hàng'](); state.actions['Đánh giá Tai nghe']();
   expect(c.onRefund).toHaveBeenCalledOnce(); expect(c.onReview).toHaveBeenCalledWith(order.items[0]);
+});
+it('hides returns outside the server-approved window while retaining reviews', () => {
+  renderToStaticMarkup(<OrderDetailView order={{ ...order, status: 'COMPLETED', paymentStatus: 'PAID' }} canReturn={false} {...callbacks()} />);
+  expect(state.actions['Trả hàng']).toBeUndefined();
+  expect(state.actions['Đánh giá Tai nghe']).toBeDefined();
 });
 it('opens submitted product reviews through the viewing action', () => {
   const c = callbacks();
@@ -77,8 +83,14 @@ it('opens submitted product reviews through the viewing action', () => {
   state.actions['Xem đánh giá Tai nghe']();
   expect(c.onReview).toHaveBeenCalledWith(reviewed);
 });
-it.each(['busy', 'paid', 'refreshing'])('blocks cancellation when %s', mode => {
-  renderToStaticMarkup(<OrderDetailView order={{ ...order, paymentStatus: mode === 'paid' ? 'PAID' : 'UNPAID' }} busy={mode === 'busy'} refreshing={mode === 'refreshing'} {...callbacks()} />);
+it('allows a paid pending order to request cancellation', () => {
+  const c = callbacks();
+  renderToStaticMarkup(<OrderDetailView order={{ ...order, paymentStatus: 'PAID' }} {...c} />);
+  state.actions['Hủy đơn hàng']();
+  expect(c.onCancel).toHaveBeenCalledOnce();
+});
+it.each(['busy', 'refunded', 'refreshing'])('blocks cancellation when %s', mode => {
+  renderToStaticMarkup(<OrderDetailView order={{ ...order, paymentStatus: mode === 'refunded' ? 'REFUNDED' : 'UNPAID' }} busy={mode === 'busy'} refreshing={mode === 'refreshing'} {...callbacks()} />);
   expect(state.actions['Hủy đơn hàng']).toBeUndefined();
 });
 it('keeps history and all main sections at phone width', () => {

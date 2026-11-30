@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { canCancelOrder } from '../../services/order-cancellation';
+import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Package, Copy, Check, Clock3, Truck, CircleCheck, CircleX, Store, ChevronRight, MapPin, Star, ShoppingCart, type LucideIcon } from 'lucide-react-native';
@@ -6,13 +7,15 @@ import { colors, dateTime, money } from '../../theme';
 import { groupOrderItems, orderStatusLabels } from '../../services/order-detail';
 import type { OrderItem, OrderSummary } from '../../types/api';
 
-type Props = { order: OrderSummary; busy?: boolean; copied?: boolean; onCopy: () => void; onDetails: () => void; onCancel: () => void; onReview: () => void; onBuyAgain: () => void; onStore: (slug: string) => void };
+type Props = { returnAction?: ReactNode; order: OrderSummary; busy?: boolean; copied?: boolean; onCopy: () => void; onDetails: () => void; onCancel: () => void; onReview: () => void; onBuyAgain: () => void; onStore: (slug: string) => void };
 const tones: Record<string, { color: string; background: string; Icon: LucideIcon }> = {
   PENDING: { color: '#B94B00', background: '#FFF2E5', Icon: Clock3 },
   CONFIRMED: { color: '#9A6000', background: '#FFF6DD', Icon: Package },
   READY: { color: '#9A6000', background: '#FFF6DD', Icon: Package },
   SHIPPING: { color: '#0869BB', background: '#EAF4FF', Icon: Truck },
+  DELIVERED: { color: '#00844B', background: '#E6F8EF', Icon: CircleCheck },
   COMPLETED: { color: '#00844B', background: '#E6F8EF', Icon: CircleCheck },
+  RETURNED: { color: '#9A6000', background: '#FFF6DD', Icon: Truck },
   CANCELLED: { color: '#686875', background: '#F1F1F5', Icon: CircleX },
   REFUNDED: { color: '#686875', background: '#F1F1F5', Icon: CircleCheck },
 };
@@ -35,13 +38,13 @@ function Product({ item, compact }: { item: OrderItem; compact: boolean }) {
   </View>;
 }
 
-export function OrderListCard({ order, busy, copied, onCopy, onDetails, onCancel, onReview, onBuyAgain, onStore }: Props) {
+export function OrderListCard({ order, busy, copied, onCopy, onDetails, onCancel, onReview, onBuyAgain, onStore, returnAction }: Props) {
   const compact = useWindowDimensions().width < 600;
   const tone = tones[order.status] ?? tones.CANCELLED;
   const groups = groupOrderItems(order.items ?? []);
   const singleProduct = order.items?.length === 1 && !!order.items[0].productId;
-  const completed = order.status === 'COMPLETED';
-  const reviewable = order.canReview ?? completed;
+  const completed = order.status === 'COMPLETED' || order.status === 'DELIVERED';
+  const reviewable = order.canReview ?? (completed || order.status === 'DELIVERED');
   const allReviewed = !!order.items?.length && order.items.every(item => item.hasReview);
   return <View style={{ backgroundColor: colors.surface, borderRadius: 10, borderWidth: 1, borderColor: colors.border, paddingHorizontal: compact ? 12 : 14, boxShadow: '0 3px 12px rgba(35,37,53,0.04)' }}>
     <View style={{ flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'stretch' : 'center', justifyContent: 'space-between', gap: compact ? 4 : 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border }}>
@@ -53,7 +56,8 @@ export function OrderListCard({ order, busy, copied, onCopy, onDetails, onCancel
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: compact ? 8 : 14, flexWrap: 'wrap', paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}><Text style={{ fontSize: 12, color: colors.text }}>Tổng thanh toán:</Text><Text style={{ fontSize: 15, fontWeight: '700', color: colors.primary }}>{money(order.totalAmount)}</Text></View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' }}>
-        {order.status === 'PENDING' && order.paymentStatus === 'UNPAID' && <Action title={busy ? 'Đang hủy…' : 'Hủy đơn'} label={`Hủy đơn ${order.orderCode}`} disabled={busy} onPress={onCancel} />}
+        {canCancelOrder(order) && <Action title={busy ? 'Đang hủy…' : 'Hủy đơn'} label={`Hủy đơn ${order.orderCode}`} disabled={busy} onPress={onCancel} />}
+        {returnAction}
         {order.status === 'SHIPPING' && <Action title="Theo dõi đơn" label={`Theo dõi đơn ${order.orderCode}`} Icon={MapPin} onPress={onDetails} />}
         {(reviewable || allReviewed) && !!order.items?.length && <Action title={allReviewed ? 'Xem đánh giá' : 'Đánh giá'} label={`${allReviewed ? 'Xem đánh giá' : 'Đánh giá'} đơn ${order.orderCode}`} Icon={Star} smallScreenCompact onPress={onReview} />}
         <Action title={completed && singleProduct ? 'Mua lại' : 'Xem chi tiết'} label={completed && singleProduct ? `Mua lại đơn ${order.orderCode}` : `Xem chi tiết đơn ${order.orderCode}`} Icon={completed && singleProduct ? ShoppingCart : undefined} smallScreenCompact={completed && singleProduct} primary onPress={completed && singleProduct ? onBuyAgain : onDetails} />

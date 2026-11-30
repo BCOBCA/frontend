@@ -6,6 +6,7 @@ vi.mock('../src/components/orders/ReviewDialog', () => ({ ReviewDialog: () => nu
 
 const state = vi.hoisted(() => ({ request: vi.fn(), invalidate: vi.fn(), mutate: vi.fn(), copy: vi.fn(), push: vi.fn(), card: undefined as undefined | { onCopy: () => Promise<void>; onCancel: () => void; onReview: () => void }, mutation: undefined as undefined | { mutationFn: (input: { id: string; reason: string }) => unknown; onSuccess: (result: unknown, input: { id: string; reason: string }) => Promise<void> }, query: undefined as undefined | { queryKey: unknown[]; queryFn: () => unknown } }));
 vi.mock('../src/components/orders/CancelOrderForm', () => ({ CancelOrderForm: () => null }));
+vi.mock('../src/components/orders/BuyerReturnAction', () => ({ BuyerReturnAction: () => null }));
 vi.mock('expo-router', () => ({ router: { push: state.push }, useLocalSearchParams: () => ({ checkoutGroupId: 'checkout-group' }) }));
 vi.mock('react-native', () => ({ View: 'div', Text: 'span', Pressable: ({ children }: { children: React.ReactNode }) => <button>{children}</button> }));
 vi.mock('../src/theme', () => ({ styles: {}, money: (v: number) => `${v} VNĐ`, dateTime: () => '11/11/2026' }));

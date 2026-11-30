@@ -7,6 +7,7 @@ import type { Order, OrderItem } from '../src/types/api';
 type ViewProps = { order: Order; onCancel: () => void; onRefund: () => void; onReview: (item: OrderItem) => void; onStore: (slug: string) => void };
 const state = vi.hoisted(() => ({ user: { id: 'member' } as { id: string } | null, enabled: false, props: undefined as ViewProps | undefined, queryFn: undefined as undefined | (() => unknown), mutation: undefined as undefined | { mutationFn: (reason: string) => unknown; onSuccess: () => unknown }, request: vi.fn(), invalidate: vi.fn(), refetch: vi.fn(), push: vi.fn(), mutate: vi.fn() }));
 vi.mock('../src/components/orders/CancelOrderForm', () => ({ CancelOrderForm: () => null }));
+vi.mock('../src/components/orders/BuyerReturnAction', () => ({ useBuyerReturnWindow: () => ({ canReturn: false }) }));
 vi.mock('react-native', () => ({ useWindowDimensions: () => ({ width: 1200 }) }));
 vi.mock('expo-router', () => ({ router: { push: state.push }, useLocalSearchParams: () => ({ id: 'order-id' }) }));
 vi.mock('../src/navigation/tabs', () => ({ DESKTOP_HEADER_WIDTH: 1024 }));

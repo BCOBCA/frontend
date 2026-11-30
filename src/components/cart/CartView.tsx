@@ -31,21 +31,21 @@ function CartRow({ item, compact, busy, onChange }: { item: CartItem; compact: b
     </View>
     <View style={{ borderLeftWidth: 1, borderLeftColor: colors.border, paddingLeft: compact ? 8 : 16 }}><Pressable accessibilityRole="button" accessibilityLabel={`Xóa ${item.name}`} disabled={busy} onPress={() => onChange({ type: 'remove', item })} style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.35 : pressed ? 0.5 : 1 })}><Trash2 size={20} color={colors.text} strokeWidth={1.8} /></Pressable></View>
   </View>;
-  return <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 12 }}>
+  return <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: 10 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Checkbox checked={item.isSelected} label={`Chọn ${item.name}`} disabled={busy || !eligible && !item.isSelected} onPress={() => onChange({ type: 'selection', item, selected: !item.isSelected })} />
-      <View style={{ width: compact ? 72 : 96, height: compact ? 76 : 100, borderRadius: 8, backgroundColor: '#F5F5F7', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: compact ? 64 : 80, height: compact ? 68 : 84, borderRadius: 7, backgroundColor: '#F5F5F7', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
         {item.imageUrl && failedImage !== item.imageUrl ? <Image source={{ uri: item.imageUrl }} contentFit="contain" style={{ width: '100%', height: '100%' }} onError={() => setFailedImage(item.imageUrl)} accessibilityLabel={item.name} /> : <Package size={30} color={colors.muted} />}
       </View>
-      <View style={{ flex: 1, minWidth: 0, gap: 6, paddingLeft: compact ? 12 : 18, paddingRight: compact ? 0 : 24 }}>
-        <Text style={{ fontSize: compact ? 14 : 16, lineHeight: compact ? 21 : 23, color: colors.text, fontWeight: '700' }}>{item.name}</Text>
-        {!!item.variantName && <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>{item.variantName}</Text>}
-        <Text style={{ color: colors.primary, fontSize: compact ? 16 : 18, fontWeight: '700' }}>{money(item.unitPrice)}</Text>
+      <View style={{ flex: 1, minWidth: 0, gap: 4, paddingLeft: compact ? 10 : 14, paddingRight: compact ? 0 : 20 }}>
+        <Text style={{ fontSize: compact ? 14 : 15, lineHeight: compact ? 20 : 22, color: colors.text, fontWeight: '700' }}>{item.name}</Text>
+        {!!item.variantName && <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18 }}>{item.variantName}</Text>}
+        <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '700' }}>{money(item.unitPrice)}</Text>
         {!eligible && <Text style={{ fontSize: 12, color: colors.primary }}>{!item.isAvailable ? 'Sản phẩm ngừng kinh doanh' : item.availableStock < 1 ? 'Sản phẩm hết hàng' : `Chỉ còn ${item.availableStock} sản phẩm`}</Text>}
       </View>
       {!compact && controls}
     </View>
-    {compact && <View style={{ alignItems: 'flex-end', paddingTop: 12 }}>{controls}</View>}
+    {compact && <View style={{ alignItems: 'flex-end', paddingTop: 8 }}>{controls}</View>}
   </View>;
 }
 
@@ -66,7 +66,7 @@ export function CartView({ cart, guest, loading, error, refreshing = false, busy
         {!loading && !error && cart && !items.length && <CartEmptyState />}
         {groupCartItems(items).map(group => {
           const checked = cartGroupSelection(group.items);
-          return <View key={group.key} style={{ backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: '#EEEEF3', paddingHorizontal: compact ? 12 : 20, paddingTop: 2, paddingBottom: 4, boxShadow: '0px 4px 16px rgba(24, 24, 40, 0.04)' }}>
+          return <View key={group.key} style={{ backgroundColor: colors.surface, borderRadius: 10, borderWidth: 1, borderColor: '#EEEEF3', paddingHorizontal: compact ? 10 : 16, paddingTop: 2, paddingBottom: 4, boxShadow: '0px 4px 16px rgba(24, 24, 40, 0.04)' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}><Checkbox checked={checked} label={`Chọn sản phẩm của ${group.name}`} disabled={disabled || !group.items.some(item => item.isSelected || canSelectCartItem(item))} onPress={() => onChange({ type: 'group', items: group.items, selected: checked !== true })} /><Text style={{ flex: 1, color: colors.text, fontWeight: '600', fontSize: 14, paddingVertical: 10 }}>{group.name}</Text></View>
             {group.items.map(item => <CartRow key={item.id} item={item} compact={compact} busy={disabled} onChange={onChange} />)}
           </View>;

@@ -21,7 +21,8 @@ it('uses the right actions for shipping, completed and paid pending orders', () 
   expect(shipping).toContain('Theo dõi đơn'); expect(shipping).not.toContain('Hủy đơn');
   const completed = renderToStaticMarkup(<OrderListCard order={{ ...order, status: 'COMPLETED' }} {...actions()} />);
   expect(completed).toContain('Đánh giá'); expect(completed).toContain('Mua lại');
-  expect(renderToStaticMarkup(<OrderListCard order={{ ...order, paymentStatus: 'PAID' }} {...actions()} />)).not.toContain('Hủy đơn');
+  expect(renderToStaticMarkup(<OrderListCard order={{ ...order, paymentStatus: 'PAID' }} {...actions()} />)).toContain('Hủy đơn');
+  expect(renderToStaticMarkup(<OrderListCard order={{ ...order, paymentStatus: 'REFUNDED' }} {...actions()} />)).not.toContain('Hủy đơn');
 });
 it('keeps copy, store, cancel and details as separate working controls', () => {
   const callbacks = actions();

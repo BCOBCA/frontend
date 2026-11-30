@@ -8,3 +8,4 @@ export function buyerCancellationReason(reason: string) {
   if (!buyerCancellationReasons.some(choice => choice === value)) throw new Error('Vui lòng chọn lý do hủy đơn trong danh sách.');
   return value;
 }
+export function canCancelOrder(order?:{status:string;paymentStatus:string}|null){return order?.status==='PENDING'&&['UNPAID','PAID'].includes(order.paymentStatus);}

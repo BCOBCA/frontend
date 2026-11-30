@@ -20,7 +20,7 @@ it('uses the actual store name ahead of the brand and fills missing group metada
   expect(groups[0].name).toBe('Cửa hàng Minh Anh');
   expect(groups[0].slug).toBe('minh-anh');
 });
-it.each([['PENDING', 0], ['CONFIRMED', 1], ['READY', 1], ['SHIPPING', 2], ['COMPLETED', 3], ['REFUNDED', 3], ['CANCELLED', -1], ['OTHER', -1]])('maps %s without marking future stages completed', (status, expected) => {
+it.each([['PENDING', 0], ['CONFIRMED', 1], ['READY', 1], ['SHIPPING', 2], ['DELIVERED', 3], ['COMPLETED', 3], ['REFUNDED', 3], ['CANCELLED', -1], ['OTHER', -1]])('maps %s without marking future stages completed', (status, expected) => {
   expect(orderProgress({ status, history: [], createdAt: '2026-11-10T08:00:00Z' } as unknown as Order).current).toBe(expected);
 });
 it('uses recorded times without fabricating dates for future states or mutating history', () => {
@@ -28,4 +28,8 @@ it('uses recorded times without fabricating dates for future states or mutating 
   const result = orderProgress({ status: 'SHIPPING', createdAt: '2026-11-10T08:00:00Z', history } as unknown as Order);
   expect(result.dates).toEqual(['2026-11-10T08:00:00Z', '2026-11-10T09:00:00Z', '2026-11-10T10:00:00Z', undefined]);
   expect(history[0].newStatus).toBe('SHIPPING');
+});
+it('uses delivery as completion time for legacy orders completed after the return window',()=>{
+  const result=orderProgress({status:'COMPLETED',createdAt:'2026-11-01T00:00:00Z',deliveredAt:'2026-11-02T08:00:00Z',completedAt:'2026-11-09T08:00:00Z',history:[]} as unknown as Order);
+  expect(result.current).toBe(3);expect(result.dates).toHaveLength(4);expect(result.dates[3]).toBe('2026-11-02T08:00:00Z');
 });
