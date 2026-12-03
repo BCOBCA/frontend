@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Gamepad2, Heart, Newspaper, TicketPercent, MessageSquare, Info, Handshake, Store, Phone } from 'lucide-react-native';
+import { Gamepad2, Heart, Newspaper, TicketPercent, MessageSquare, Info, Handshake, Store, FileText } from 'lucide-react-native';
 import { Page as PageView, Section, Empty, Status, Button } from '../components/common/ui';
 import { BannerCarousel } from '../components/common/BannerCarousel';
 import { gridItemWidth } from '../components/common/grid-layout';
@@ -24,7 +24,7 @@ const shortcuts = [
   { label: 'Về chúng tôi', Icon: Info, href: '/info/about' },
   { label: 'Cộng tác', Icon: Handshake, href: '/info/collaboration' },
   { label: 'Đại lý', Icon: Store, href: '/dai-ly' },
-  { label: 'Liên hệ', Icon: Phone, href: '/info/contact' },
+  { label: 'Chính sách', Icon: FileText, href: '/info/policy' },
 ] as const;
 export default function CatalogScreen({ home = false }: { home?: boolean }) {
   const { search: searchParam } = useLocalSearchParams<{ search?: string }>();

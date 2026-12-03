@@ -14,7 +14,7 @@ beforeEach(() => { state.actions = {}; state.checked = {}; state.disabled = {}; 
 it('shows gross, fee and net directly before submit without including pending commissions in the balance', () => {
   const p = props(); const html = renderToStaticMarkup(<WithdrawalRequestView {...p} />);
   for (const text of ['100.000 VNĐ', '50.000 VNĐ', '5.000 VNĐ', '45.000 VNĐ', 'Tóm tắt yêu cầu', 'Số tiền thực nhận']) expect(html).toContain(text);
-  expect(html).not.toContain('450.000 VNĐ'); expect(html.indexOf('Tóm tắt yêu cầu')).toBeLessThan(html.indexOf('aria-label="Gửi yêu cầu rút tiền"'));
+  expect(html).toContain('Hoa hồng chờ về: 450.000 VNĐ'); expect(html).toContain('Khoản này chưa thể rút'); expect(html).not.toContain('550.000 VNĐ'); expect(html.indexOf('Tóm tắt yêu cầu')).toBeLessThan(html.indexOf('aria-label="Gửi yêu cầu rút tiền"'));
   state.actions['Gửi yêu cầu rút tiền'](); expect(p.onSubmit).toHaveBeenCalledOnce();
 });
 it('selects only a returned bank ID and exposes the add-bank action', () => {

@@ -26,6 +26,7 @@ export function AffiliateWalletCard({ wallet, wide, onLedger, onWithdraw }: { wa
         </View>
       </View>
     </View>
+    <Text style={[s.label,{marginTop:8}]}>Hoa hồng chờ về chưa thể rút. Sau 7 ngày từ khi giao thành công, đơn hợp lệ không còn tranh chấp hoặc hoàn trả đang xử lý được tự động cộng vào số dư khả dụng.</Text>
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 14, marginTop: 8 }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Yêu cầu rút tiền" onPress={onWithdraw} hitSlop={4} style={({ pressed }) => ({ minHeight: 32, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DF8A9A', borderRadius: 7, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.65 : 1 })}><Text style={{ color: '#BF2943', fontSize: 11, fontWeight: '600' }}>Yêu cầu rút tiền</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Lịch sử ví" onPress={onLedger} hitSlop={4} style={{ minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 4 }}><History size={13} color="#BF2943" /><Text style={{ color: '#BF2943', fontSize: 11, fontWeight: '600' }}>Lịch sử ví</Text></Pressable>

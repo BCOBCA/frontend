@@ -36,6 +36,10 @@ it('shows existing reviews as read-only without a submit or edit action', () => 
   expect(html).not.toContain('Lưu đánh giá');
   expect(html).not.toContain('Gửi đánh giá');
 });
+it('hides individual submit actions inside the shared order-review popup', () => {
+  const html=renderToStaticMarkup(<ReviewForm itemId="line-1" batchRef={{current:null}} batchBusy />);
+  expect(html).toContain('textarea'); expect(html).not.toContain('Gửi đánh giá');
+});
 it('refreshes orders and notifies the popup after the first submission', async () => {
   const onSaved = vi.fn(), onBusyChange = vi.fn();
   renderToStaticMarkup(<ReviewForm itemId="line-1" onSaved={onSaved} onBusyChange={onBusyChange} />);

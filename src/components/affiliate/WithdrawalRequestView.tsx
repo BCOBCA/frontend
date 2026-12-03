@@ -22,7 +22,8 @@ export function WithdrawalRequestView(p: WithdrawalRequestViewProps) {
       <View style={{ width: 1, height: 40, backgroundColor: '#ECDDE1' }} />
       <View style={{ flex: 1, minWidth: 0, gap: 5 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Text style={[s.small, { flexShrink: 1 }]}>Số tiền có thể rút</Text><Pressable accessibilityRole="button" accessibilityLabel="Giải thích số tiền có thể rút" accessibilityState={{ expanded: explainBalance }} onPress={() => setExplainBalance(!explainBalance)} hitSlop={8}><CircleHelp size={14} color={colors.muted} /></Pressable></View><Text style={s.balance}>{p.quote.withdrawable === null ? '—' : withdrawalMoney(p.quote.withdrawable)}</Text></View>
     </View>
-    {explainBalance && <Text style={s.note}>Số dư khả dụng được áp dụng giới hạn mỗi lần rút. Hoa hồng chờ về chưa thể rút. Phí được trừ vào số tiền bạn yêu cầu.</Text>}
+    <Text style={s.note}>Hoa hồng chờ về: {p.wallet ? withdrawalMoney(p.wallet.pendingBalance) : '—'}. Khoản này chưa thể rút; tự chuyển sang khả dụng sau 7 ngày từ khi giao thành công nếu đơn hợp lệ và không còn tranh chấp hoặc hoàn trả đang xử lý.</Text>
+    {explainBalance && <Text style={s.note}>Số dư khả dụng được áp dụng giới hạn mỗi lần rút và đã xử lý công nợ cần cấn trừ. Hoa hồng chờ về chưa thể rút. Phí được trừ vào số tiền bạn yêu cầu.</Text>}
     {!!p.wallet?.debtBalance && <Text accessibilityRole="alert" style={s.error}>{p.quote.error}</Text>}
     <View style={{ gap: 10 }}>
       <View style={s.heading}><Coins size={21} color={colors.primary} /><Text accessibilityRole="header" aria-level={2} style={s.title}>Số tiền rút</Text></View>

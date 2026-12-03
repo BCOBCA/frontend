@@ -13,7 +13,7 @@ vi.mock('react-native', () => {
 });
 vi.mock('expo-router', () => ({ router: { setParams: vi.fn(), push: state.push }, useLocalSearchParams: () => ({}) }));
 vi.mock('expo-image', () => ({ Image: () => null }));
-vi.mock('lucide-react-native', () => Object.fromEntries(['Gamepad2', 'Heart', 'Newspaper', 'TicketPercent', 'MessageSquare', 'Info', 'Handshake', 'Store', 'Phone', 'LayoutGrid', 'Check', 'ChevronRight'].map(name => [name, () => null])));
+vi.mock('lucide-react-native', () => Object.fromEntries(['Gamepad2', 'Heart', 'Newspaper', 'TicketPercent', 'MessageSquare', 'Info', 'Handshake', 'Store', 'FileText', 'LayoutGrid', 'Check', 'ChevronRight'].map(name => [name, () => null])));
 vi.mock('../src/theme', () => ({ colors: {}, styles: {} }));
 vi.mock('../src/services/api', () => ({ request: vi.fn() }));
 vi.mock('../src/components/common/BannerCarousel', () => ({ BannerCarousel: () => null }));

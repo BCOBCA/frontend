@@ -7,5 +7,6 @@ const content: Record<string, { title: string; body: string }> = {
   game: { title: 'Mini game', body: 'Hiện chưa có mini game đang diễn ra.' },
   collaboration: { title: 'Cộng tác', body: 'Sắp ra mắt' },
   contact: { title: 'Liên hệ', body: 'Sắp ra mắt' },
+  policy: { title: 'Chính sách', body: 'Nội dung chính sách chưa được công bố.' },
 };
 export default function Information() { const { slug } = useLocalSearchParams<{ slug: string }>(); if (slug === 'about') return <AboutScreen />; if (slug === 'affiliate') return <AffiliatePolicyScreen />; const item = content[slug] ?? { title: 'Thông tin', body: 'Nội dung chưa được công bố.' }; return <Page title={item.title} back><Empty text={item.body} /></Page>; }

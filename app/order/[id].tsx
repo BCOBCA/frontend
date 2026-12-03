@@ -24,7 +24,7 @@ export default function OrderDetail() {
     mutationFn: (reason: string) => request('POST', `/orders/${encodeURIComponent(id)}/cancel`, { reason: buyerCancellationReason(reason) }),
     onSuccess: async () => { setCancelOpen(false); await Promise.all([query.refetch(), ...['orders', 'membership', 'vouchers', 'notifications'].map(key => queryClient.invalidateQueries({ queryKey: [key] }))]); },
   });
-  return <Page title="Chi tiết đơn hàng" back footerTab="member" bodyStyle={{ paddingHorizontal: width < 600 ? 16 : 24, paddingTop: width < 600 ? 16 : 12, paddingBottom: 24 }}>
+  return <Page title="Chi tiết đơn hàng" back footerTab="member" bodyStyle={{ paddingHorizontal: width < 600 ? 12 : 20, paddingTop: width < 600 ? 12 : 10, paddingBottom: 20 }}>
     {!user ? <LoginNotice /> : <>
       {reviewingItem && query.data && <ReviewDialog key={`${user.id}/${id}`} items={query.data.items} initialItemId={reviewingItem.id} onDismiss={() => setReviewingItem(null)} />}
       <Status loading={query.isLoading} error={query.error || cancel.error} retry={() => { cancel.reset(); void query.refetch(); }} />

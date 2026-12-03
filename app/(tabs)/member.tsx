@@ -45,7 +45,6 @@ export default function Member() {
       <Text style={[s.muted, { fontSize: 12 }]}>Cảm ơn quý khách hàng vẫn luôn đồng hành</Text>
       {user && <Status loading={member.isLoading} error={member.error} retry={() => void member.refetch()} />}
       {!!membership?.pointDebt && <Text style={s.error}>Điểm cần cấn trừ sau hoàn tiền: {membership.pointDebt}</Text>}
-      <View style={[s.between, { borderRadius: 12, backgroundColor: colors.surface, padding: 10, gap: 4, marginTop: 6 }]}>{[['Tổng điểm', membership?.lifetimeEarnedPoints ?? '—'], ['Đơn hàng', membership?.orderCount ?? '—'], ['Tổng hóa đơn', membership ? money(membership.totalSpend) : '—']].map(([label, value]) => <View key={label} style={{ alignItems: 'center', flex: 1, gap: 3 }}><Text style={[s.small, { fontWeight: '700', fontSize: 12, textAlign: 'center' }]}>{label}</Text><Text style={[s.body, { fontSize: 13, textAlign: 'center' }]}>{value}</Text></View>)}</View>
       {!user && <Button title="Đăng nhập" onPress={() => router.push('/login')} />}
     </View>
   </View>
@@ -67,7 +66,7 @@ export default function Member() {
         </Pressable>)}
       </View> : <ScrollView horizontal contentContainerStyle={{ gap: 12, paddingTop: 16, paddingBottom: 12 }} showsHorizontalScrollIndicator={false}>{statuses.map(([label, Icon, status]) => <Pressable accessibilityRole="button" key={status} onPress={() => router.push({ pathname: '/orders', params: { status } })} style={{ alignItems: 'center', gap: 8, minWidth: 72 }}><Icon color={colors.text} size={24} strokeWidth={1.6} /><Text style={s.small}>{label}{membership?.orderCounts[status] ? ` (${membership.orderCounts[status]})` : ''}</Text></Pressable>)}</ScrollView>}
     </View>
-    <View style={{ flexDirection: 'row', padding: 12, gap: 12 }}>{[{ title: 'Số dư Affiliate', value: membership ? money(membership.affiliateBalance) : '—', Icon: AffiliateCoinIcon, route: '/affiliate', infoRoute: '/info/affiliate' }, { title: 'Điểm thành viên', value: membership ? `${membership.availablePoints} Điểm` : '—', Icon: MemberPointsIcon, route: '/points', infoRoute: '/membership-levels' }].map(({ title, value, Icon, route, infoRoute }) => <View key={title} style={[s.card, { flex: 1, padding: 10 }]}>
+    <View style={{ flexDirection: 'row', padding: 12, gap: 12 }}>{[{ title: 'Điểm thành viên', value: membership ? `${membership.availablePoints} Điểm` : '—', Icon: MemberPointsIcon, route: '/points', infoRoute: '/membership-levels' }, { title: 'Số dư Affiliate', value: membership ? money(membership.affiliateBalance) : '—', Icon: AffiliateCoinIcon, route: '/affiliate', infoRoute: '/info/affiliate' }].map(({ title, value, Icon, route, infoRoute }) => <View key={title} style={[s.card, { flex: 1, padding: 10 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Thông tin ${title}`} onPress={() => router.push(infoRoute)} hitSlop={{ top: 8, bottom: 8 }}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 28, alignSelf: 'flex-start', maxWidth: '100%', opacity: pressed ? 0.65 : 1 })}>
         <Text style={[s.body, { fontWeight: '700', fontSize: 14, flexShrink: 1 }]}>{title}</Text><CircleAlert size={12} color={colors.primary} strokeWidth={2} />

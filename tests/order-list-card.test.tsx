@@ -4,12 +4,30 @@ import { expect, it, vi } from 'vitest';
 import { OrderListCard } from '../src/components/orders/OrderListCard';
 import type { OrderSummary } from '../src/types/api';
 
-const state = vi.hoisted(() => ({ width: 1200, actions: {} as Record<string, () => void> }));
-vi.mock('react-native', () => ({ View: 'div', Text: 'span', StyleSheet: { create: (v: unknown) => v }, useWindowDimensions: () => ({ width: state.width }), Pressable: ({ children, accessibilityLabel, onPress, disabled }: { children: React.ReactNode; accessibilityLabel: string; onPress: () => void; disabled?: boolean }) => { if (!disabled) state.actions[accessibilityLabel] = onPress; return <button disabled={disabled}>{children}</button>; } }));
+const state = vi.hoisted(() => ({ width: 1200, actions: {} as Record<string, () => void>, cardPress: undefined as undefined | ((event: {target:unknown})=>void) }));
+vi.mock('react-native', () => ({ View: 'div', Text: 'span', StyleSheet: { create: (v: unknown) => v }, useWindowDimensions: () => ({ width: state.width }), Pressable: ({ children, accessibilityLabel, accessibilityRole, testID, onPress, disabled }: { children: React.ReactNode; accessibilityLabel?: string; accessibilityRole?: string; testID?: string; onPress: (event?: never) => void; disabled?: boolean }) => { if(testID?.startsWith('order-card-'))state.cardPress=onPress; if (!disabled&&accessibilityLabel) state.actions[accessibilityLabel] = onPress; return accessibilityRole==='button'?<button disabled={disabled}>{children}</button>:<div>{children}</div>; } }));
 vi.mock('expo-image', () => ({ Image: ({ accessibilityLabel }: { accessibilityLabel: string }) => <img alt={accessibilityLabel} /> }));
 vi.mock('lucide-react-native', () => Object.fromEntries(['Package','Copy','Check','Clock3','Truck','CircleCheck','CircleX','Store','ChevronRight','MapPin','Star','ShoppingCart'].map(name => [name, () => null])));
 const order: OrderSummary = { id: 'a', orderCode: 'BCA123', status: 'PENDING', paymentStatus: 'UNPAID', totalAmount: 9010000, createdAt: '2026-11-10T09:05:00Z', storeName: 'ANKT Store', items: [{ id: 'line', productId: 'product', productName: 'Tai nghe Bluetooth ANKT Pro', variantName: 'Màu trắng', imageUrl: 'https://example.test/image.jpg', storeName: 'ANKT Store', storeSlug: 'ankt', quantity: 2, unitPrice: 4505000, totalPrice: 9010000 }] };
 const actions = () => ({ onDetails: vi.fn(), onCancel: vi.fn(), onCopy: vi.fn(), onReview: vi.fn(), onBuyAgain: vi.fn(), onStore: vi.fn() });
+
+it('opens details from the card surface without nesting action buttons', () => {
+  const callbacks=actions();state.cardPress=undefined;
+  const html=renderToStaticMarkup(<OrderListCard order={order} {...callbacks}/>);
+  expect(state.cardPress).toBeTypeOf('function');
+  state.cardPress!({target:{closest:()=>null}});expect(callbacks.onDetails).toHaveBeenCalledOnce();
+  state.cardPress!({target:42});expect(callbacks.onDetails).toHaveBeenCalledTimes(2);
+  let depth=0;for(const[tag]of html.matchAll(/<\/?button\b[^>]*>/g)){depth+=tag.startsWith('</')?-1:1;expect(depth).toBeLessThanOrEqual(1);}
+});
+it('does not navigate again when a nested control handles a web click', () => {
+  const callbacks=actions();state.cardPress=undefined;
+  renderToStaticMarkup(<OrderListCard order={{...order,status:'COMPLETED'}} {...callbacks}/>);
+  expect(state.cardPress).toBeTypeOf('function');
+  for(const label of ['Sao chép mã đơn BCA123','Xem cửa hàng ANKT Store','Đánh giá đơn BCA123','Mua lại đơn BCA123']){
+    state.actions[label]();state.cardPress!({target:{closest:()=>({tagName:'BUTTON'})}});
+  }
+  expect(callbacks.onCopy).toHaveBeenCalledOnce();expect(callbacks.onStore).toHaveBeenCalledOnce();expect(callbacks.onReview).toHaveBeenCalledOnce();expect(callbacks.onBuyAgain).toHaveBeenCalledOnce();expect(callbacks.onDetails).not.toHaveBeenCalled();
+});
 
 it.each([375, 1200])('renders actual order, shop, products and total at %ipx', width => {
   state.width = width;

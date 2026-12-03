@@ -110,7 +110,7 @@ export default function AffiliatePolicyScreen() {
           ]} /></View>
           <View onLayout={event => trackSection('payment', event)} style={panel}><Heading>8. Số dư hoa hồng, rút tiền & thanh toán</Heading><PolicyParagraphs items={policySections.payment} />
             <PolicyTable headings={['Loại số dư', 'Ý nghĩa']} rows={[
-              ['Chờ duyệt', 'Chưa được sử dụng để rút tiền.'], ['Khả dụng', 'Đã duyệt, sau điều chỉnh; được xem xét khi gửi yêu cầu rút hợp lệ.'], ['Cần cấn trừ', 'Khoản hoa hồng phải thu hồi; có thể ảnh hưởng việc rút hoặc duyệt chi.'],
+              ['Chờ về', 'Đang trong 7 ngày bảo vệ hoặc còn vướng xác minh; chưa được rút.'], ['Khả dụng', 'Đã đủ điều kiện và được cộng ví sau điều chỉnh, cấn trừ; có thể gửi yêu cầu rút hợp lệ.'], ['Cần cấn trừ', 'Khoản hoa hồng phải thu hồi; có thể ảnh hưởng việc rút hoặc duyệt chi.'],
             ]} />
             <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text, marginTop: 4 }}>Thông số được công bố từ cấu hình</Text>
             <PolicyTable headings={['Thông số', 'Giá trị công bố']} rows={policyTerms(policy.data).map(term => [term.label, term.value])} />
