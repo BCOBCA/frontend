@@ -10,7 +10,7 @@ vi.mock('react-native', () => {
 });
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: React.PropsWithChildren) => <main>{children}</main> }));
 vi.mock('expo-router', () => ({ router: { push: vi.fn() } }));
-vi.mock('lucide-react-native', () => Object.fromEntries(['Gift', 'Handshake', 'Info', 'ShieldCheck', 'ListChecks', 'Share2', 'Link2', 'Percent', 'BadgePercent', 'ShoppingCart', 'Wallet', 'ClipboardList', 'MessageSquare', 'ArrowRight', 'Plus', 'ChartNoAxesColumnIncreasing'].map(name => [name, () => null])));
+vi.mock('lucide-react-native', () => Object.fromEntries(['Crown', 'Users', 'Ticket', 'CircleCheck', 'Gift', 'Handshake', 'Info', 'ShieldCheck', 'ListChecks', 'Share2', 'Link2', 'Percent', 'BadgePercent', 'ShoppingCart', 'Wallet', 'ClipboardList', 'MessageSquare', 'ArrowRight', 'Plus', 'ChartNoAxesColumnIncreasing'].map(name => [name, () => null])));
 vi.mock('../src/components/affiliate/AffiliatePolicyArt', () => ({ AffiliatePolicyArt: () => <span>Affiliate illustration</span> }));
 vi.mock('../src/components/affiliate/AffiliateLinkArt', () => ({ AffiliateLinkArt: () => null }));
 vi.mock('../src/components/affiliate/AffiliateRankIcon', () => ({ AffiliateRankIcon: () => null }));
@@ -28,8 +28,11 @@ it.each([390, 768, 1280])('shows twelve Affiliate sections without referral rank
 });
 it('loads annual rank and monthly Top rewards from their separate published configurations', () => {
   const html = renderToStaticMarkup(<ProgramPolicyScreen referral />);
-  for (const text of ['Configured rank', 'Configured Top group', 'Configured voucher', '32.100', '120.000', '30 ngày', 'Voucher theo vị trí / nhóm Top tháng', 'Các bộ voucher Rank năm', 'reset vào 01/01']) expect(html).toContain(text);
+  for (const text of ['Configured rank', 'Configured Top group', 'Configured voucher', '32.100', '120.000', '30 ngày', 'Voucher theo vị trí / nhóm Top tháng', 'Hạng và bộ voucher cuối năm', 'reset vào 01/01']) expect(html).toContain(text);
   expect(state.queries.find(q => q.queryKey[0] === 'affiliate-policy')?.enabled).toBe(false);
+  expect(html).not.toContain('Chưa công bố quà Top tháng');
+  expect(html).not.toContain('Xem trước cấu hình từ hệ thống');
+  expect(html).not.toContain('đang ở trạng thái xem trước, chưa công bố');
 });
 it('reports missing configuration without inventing amounts', () => {
   state.error = true; const html = renderToStaticMarkup(<ProgramPolicyScreen />);
@@ -46,7 +49,10 @@ it('explains funding, attribution, refunds, withdrawals and complaints in full',
 });
 it('explains monthly Top50, yearly reset, year-end awards and voucher handling in full', () => {
   const html = renderToStaticMarkup(<ProgramPolicyScreen referral />);
-  for (const text of ['Quan hệ giới thiệu:', 'Giá trị đơn hợp lệ:', 'Lượt đang chờ qua tháng:', 'Thưởng hạng:', 'Thưởng Top:', 'Cùng một mẫu voucher:', 'Cấp thưởng chưa thành công:', 'Voucher đã sử dụng:', 'Thông tin cần cung cấp:']) expect(html).toContain(text);
+  for (const text of ['Quan hệ giới thiệu:', 'Không yêu cầu giá trị đơn tối thiểu:', 'Lượt đang chờ qua tháng:', 'Thưởng hạng:', 'Thưởng Top:', 'Cùng một mẫu voucher:', 'Cấp thưởng chưa thành công:', 'Voucher đã sử dụng:', 'Thông tin cần cung cấp:']) expect(html).toContain(text);
+  expect(html).not.toContain('Giá trị đơn tối thiểu để xét hạng năm:');
+  expect(html).not.toContain('Điều kiện tham gia Top tháng:');
+  expect(html).toContain('7 ngày');
   for (const text of ['Tối đa 50 thành viên:', 'Đặt lại vào năm mới:', 'Chốt hạng cuối năm:', 'Chốt Top hàng tháng:', 'không được chốt thưởng lại mỗi tháng', 'quà hiện vật']) expect(html).toContain(text);
   expect(html).toContain('Không có thủ tục đăng ký chương trình');
   expect(html).toContain('Mỗi Rank chỉ một người');
