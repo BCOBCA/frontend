@@ -41,4 +41,9 @@ describe('notification inbox behavior', () => {
     expect(notificationTarget(item('2', 'Unknown'))).toBeNull();
     expect(notificationTarget({ ...item('3'), targetId: null })).toBeNull();
   });
+  it('opens referral result and issued reward notifications in actual reward and voucher screens', () => {
+    expect(notificationTarget({ ...item('1', 'ReferralPeriod'), type: 'REFERRAL_RESULT' })).toEqual({ pathname: '/referral-rewards' });
+    expect(notificationTarget({ ...item('2', 'ReferralRewardGrant'), type: 'REFERRAL_REWARD' })).toEqual({ pathname: '/my-offers' });
+    expect(notificationTarget({ ...item('3', ''), targetId: null, type: 'REFERRAL_RESULT' })).toEqual({ pathname: '/referral-rewards' });
+  });
 });

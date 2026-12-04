@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Gamepad2, Heart, Newspaper, TicketPercent, MessageSquare, Info, Handshake, Store, FileText } from 'lucide-react-native';
+import { Gamepad2, Heart, Newspaper, TicketPercent, UserPlus, Info, Handshake, Store, FileText } from 'lucide-react-native';
 import { Page as PageView, Section, Empty, Status, Button } from '../components/common/ui';
 import { BannerCarousel } from '../components/common/BannerCarousel';
 import { gridItemWidth } from '../components/common/grid-layout';
@@ -20,11 +20,11 @@ const shortcuts = [
   { label: 'Yêu thích', Icon: Heart, href: '/favorites' },
   { label: 'Tin tức', Icon: Newspaper, href: '/articles' },
   { label: 'Ưu đãi', Icon: TicketPercent, href: '/promotions' },
-  { label: 'Góp ý', Icon: MessageSquare, href: '/feedback' },
-  { label: 'Về chúng tôi', Icon: Info, href: '/info/about' },
+  { label: 'Giới thiệu', Icon: UserPlus, href: '/leaderboard' },
   { label: 'Cộng tác', Icon: Handshake, href: '/info/collaboration' },
   { label: 'Đại lý', Icon: Store, href: '/dai-ly' },
   { label: 'Chính sách', Icon: FileText, href: '/info/policy' },
+  { label: 'Về chúng tôi', Icon: Info, href: '/info/about' },
 ] as const;
 export default function CatalogScreen({ home = false }: { home?: boolean }) {
   const { search: searchParam } = useLocalSearchParams<{ search?: string }>();

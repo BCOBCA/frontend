@@ -1,5 +1,5 @@
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { CircleAlert, Heart, MessageCircle, Phone, PhoneCall, UsersRound } from 'lucide-react-native';
+import { Heart, MessageCircle, MessageSquare, Phone, PhoneCall, UsersRound } from 'lucide-react-native';
 import { colors } from '../../theme';
 
 const items = [
@@ -7,7 +7,7 @@ const items = [
   { id: 'chat', label: 'Chat với shop', Icon: MessageCircle },
   { id: 'contact', label: 'Liên hệ lại', Icon: Phone },
   { id: 'favorites', label: 'Sản phẩm yêu thích', Icon: Heart },
-  { id: 'feedback', label: 'Phản hồi', Icon: CircleAlert },
+  { id: 'feedback', label: 'Phản hồi và hỗ trợ', Icon: MessageSquare },
   { id: 'about', label: 'Về chúng tôi', Icon: UsersRound },
 ] as const;
 export type SupportAction = typeof items[number]['id'];

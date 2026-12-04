@@ -18,7 +18,6 @@ import { ProductGallery } from '../../src/components/product/ProductGallery';
 import { ProductDetailInfo } from '../../src/components/product/ProductDetailInfo';
 import { detailPanel, ProductDetailSidebar } from '../../src/components/product/ProductDetailSidebar';
 import { prepareProductCheckout } from '../../src/services/product-purchase';
-import { ShareLinkActions } from '../../src/components/affiliate/ShareLinkActions';
 import { recordAffiliateVisit } from '../../src/services/affiliate-source';
 
 const schema = z.object({ customerName: z.string().min(2).max(150), phone: z.string().regex(/^\+?[0-9]{9,15}$/), email: z.union([z.email(), z.literal('')]), description: z.string().min(5).max(10000) });
@@ -34,7 +33,7 @@ export default function ProductDetail() {
   const [selection, setSelection] = useState({ productId: '', variantId: '', quantity: 1 });
   const { mutate: track, error: trackError } = useMutation({ mutationFn: recordAffiliateVisit });
   useEffect(() => { if (typeof aff === 'string' && service !== '1') track(aff); }, [aff, service, track]);
-  const affiliateLink = useMutation({ mutationFn: () => request<{ url: string }>('POST', '/affiliate/links', { productId: id }) });
+  const affiliateLink = useMutation({ mutationFn: () => request('PUT', '/affiliate/selections/' + id, {}), onSuccess: () => { showToast('Đã thêm sản phẩm Affiliate.'); router.push('/affiliate-products'); } });
   const loginToProduct = () => router.push({ pathname: '/login', params: { productId: id, ...(typeof referral === 'string' ? { ref: referral } : {}), ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}) } });
   const product = useQuery({ queryKey: ['product', id, service], queryFn: () => request<Product>('GET', `/${service === '1' ? 'services' : 'products'}/${id}`) });
   const brand = useQuery({ queryKey: ['brand', product.data?.brandId], queryFn: () => request<Brand>('GET', `/brands/${product.data!.brandId}`), enabled: !!product.data?.brandId });
@@ -101,7 +100,7 @@ export default function ProductDetail() {
           <ProductDetailInfo key={id} product={product.data} variant={variant} brand={brand.data} wide={split} />
         </View>
         <ProductDetailSidebar product={product.data} brand={brand.data} width={sidebarWidth}>
-          {!product.data.isService && <View style={detailPanel}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Link2 size={17} color={colors.primary} /><Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>Chia sẻ & nhận hoa hồng</Text></View><Text style={{ color: colors.muted, fontSize: 12, lineHeight: 19 }}>Tạo link Affiliate riêng và chia sẻ sản phẩm bạn yêu thích.</Text><Button title={affiliateLink.isPending ? 'Đang tạo link...' : 'Tạo link Affiliate'} disabled={affiliateLink.isPending} outline onPress={() => user ? affiliateLink.mutate() : loginToProduct()} /><Status error={affiliateLink.error || trackError} />{affiliateLink.data && <ShareLinkActions url={affiliateLink.data.url} />}</View>}
+          {!product.data.isService && <View style={detailPanel}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Link2 size={17} color={colors.primary} /><Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>Chia sẻ & nhận hoa hồng</Text></View><Text style={{ color: colors.muted, fontSize: 12, lineHeight: 19 }}>Thêm sản phẩm đủ điều kiện vào danh sách cá nhân để lấy link và chia sẻ.</Text><Button title={affiliateLink.isPending ? 'Đang thêm...' : 'Thêm sản phẩm Affiliate'} disabled={affiliateLink.isPending} outline onPress={() => user ? affiliateLink.mutate() : loginToProduct()} /><Status error={affiliateLink.error || trackError} /></View>}
         </ProductDetailSidebar>
       </View>
     </>}

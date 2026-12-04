@@ -52,6 +52,10 @@ export async function markAllNotificationsRead(items: Notification[], mark: (id:
 }
 
 export function notificationTarget(item: Notification) {
+  const type = item.type?.toUpperCase() ?? '';
+  const target = item.targetType?.toLowerCase() ?? '';
+  if (type === 'REFERRAL_REWARD' || type === 'REFERRAL_REWARD_ISSUED') return { pathname: '/my-offers' as const };
+  if (type === 'REFERRAL_RESULT' || ['referralperiod', 'referralrewardgrant', 'referralreward'].includes(target)) return { pathname: '/referral-rewards' as const };
   if (item.targetType?.toLowerCase() === 'review' && item.targetId) return { pathname: '/review/[id]' as const, params: { id: item.targetId } };
   if (item.targetType?.toLowerCase() === 'order' && item.targetId) return { pathname: '/order/[id]' as const, params: { id: item.targetId } };
   return null;

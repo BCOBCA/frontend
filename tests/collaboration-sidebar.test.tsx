@@ -12,8 +12,9 @@ it('renders the actual pending/available balances, current rank and working mana
   const onManage = vi.fn(), onPolicy = vi.fn();
   const wallet = { code: 'REF', availableBalance: 120000, pendingBalance: 450000, totalReferrals: 3, debtBalance: 0, rankInfo: { rank: 2, name: 'Bạc', commissionRate: 0.08, successfulReferrals: 3, nextRank: null, nextRankMinReferrals: null, referralsToNextRank: 0 } };
   const html = renderToStaticMarkup(<><AffiliateIncomeCard wallet={wallet} signedIn onRetry={vi.fn()} onManage={onManage} /><CollaborationHelp onPolicy={onPolicy} /></>);
-  expect(html).toContain('data-rank-level="1"');
-  for (const text of ['450.000 đ', '120.000 đ', 'Bạc', '8%', 'Hướng dẫn nhanh', 'Câu hỏi thường gặp']) expect(html).toContain(text);
+  expect(html).not.toContain('data-rank-level');
+  for (const text of ['450.000 đ', '120.000 đ', 'cấu hình sản phẩm của shop', 'Hướng dẫn nhanh', 'Câu hỏi thường gặp']) expect(html).toContain(text);
+  expect(html).not.toContain('Bạc'); expect(html).not.toContain('8%');
   expect(html).not.toContain('>Quản lý cộng tác<');
   state.actions['Xem thu nhập cộng tác'](); state.actions['Xem chi tiết chính sách cộng tác'](); expect(onManage).toHaveBeenCalledOnce(); expect(onPolicy).toHaveBeenCalledOnce();
 });

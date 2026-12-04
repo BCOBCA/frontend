@@ -14,7 +14,7 @@ vi.mock('../src/services/api', () => ({ request: state.request, errorMessage: ()
 vi.mock('../src/stores/auth', () => ({ useAuth: (select: (value: { user: typeof state.user }) => unknown) => select({ user: state.user }) }));
 vi.mock('../src/stores/toast', () => ({ useToast: () => state.toast }));
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: state.invalidate }), useQuery: (options: typeof state.queries[number]) => { state.queries.push(options); return { data: options.queryKey[0] === 'categories' ? [] : options.queryKey[0] === 'affiliate-products' ? { items: [], totalPages: 1 } : undefined, refetch: vi.fn() }; }, useMutation: (options: Mutation) => { state.mutation = options; return { mutate: state.mutate, isPending: false }; } }));
-vi.mock('../src/components/common/ui', () => ({ Page: (props: NonNullable<typeof state.page> & { children: React.ReactNode }) => { state.page = props; return <main>{props.children}</main>; }, LoginNotice: () => <p>Login required</p>, Status: () => null }));
+vi.mock('../src/components/common/ui', () => ({ Button: ({ title }: { title: string }) => <button>{title}</button>, Page: (props: NonNullable<typeof state.page> & { children: React.ReactNode }) => { state.page = props; return <main>{props.children}</main>; }, LoginNotice: () => <p>Login required</p>, Status: () => null }));
 vi.mock('../src/components/affiliate/AffiliateCategoryStrip', () => ({ AffiliateCategoryStrip: () => null }));
 vi.mock('../src/components/affiliate/ShareLinkActions', () => ({ ShareLinkActions: () => null }));
 vi.mock('../src/components/affiliate/AffiliateCatalogGrid', () => ({ AffiliateCatalogGrid: (props: NonNullable<typeof state.grid>) => { state.grid = props; return <p>Affiliate catalog</p>; } }));
@@ -32,22 +32,22 @@ it('queries authenticated affiliate products with a user-scoped cache key and pr
   expect(state.page).toMatchObject({ title: 'Cộng tác', searchPlaceholder: 'Tìm kiếm sản phẩm, danh mục...' });
   const products = state.queries.find(q => q.queryKey[0] === 'affiliate-products')!;
   expect(products.queryKey).toEqual(['affiliate-products', 'me', 1, '', '']); await products.queryFn();
-  expect(state.request).toHaveBeenCalledWith('GET', '/affiliate/products?page=1&pageSize=12');
+  expect(state.request).toHaveBeenCalledWith('GET', '/affiliate/products?page=1&pageSize=12&program=v2');
 });
 it('requires login before showing private products and wallet', () => {
   state.user = null; const html = renderToStaticMarkup(<CollaborationScreen />);
   expect(html).toContain('Login required'); expect(html).not.toContain('Affiliate catalog');
   expect(state.queries.filter(q => ['affiliate', 'affiliate-products'].includes(String(q.queryKey[0]))).every(q => q.enabled === false)).toBe(true);
 });
-it('creates one product link and copies the returned personal URL', async () => {
+it('adds a product once and refreshes selections without generating a link', async () => {
   renderToStaticMarkup(<CollaborationScreen />); state.grid!.onGetLink(item); state.grid!.onGetLink(item); expect(state.mutate).toHaveBeenCalledTimes(1);
-  await state.mutation!.mutationFn(item); expect(state.request).toHaveBeenCalledWith('POST', '/affiliate/links', { productId: item.id });
+  await state.mutation!.mutationFn(item); expect(state.request).toHaveBeenCalledWith('PUT', '/affiliate/selections/' + item.id, {});
   await state.mutation!.onSuccess({ url: 'https://example.test/product?aff=mine' }, item);
-  expect(state.copy).toHaveBeenCalledWith('https://example.test/product?aff=mine'); expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['affiliate-links'] });
+  expect(state.copy).not.toHaveBeenCalled(); expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['affiliate-selections'] });
   state.mutation!.onSettled(); state.grid!.onGetLink(item); expect(state.mutate).toHaveBeenCalledTimes(2);
 });
-it('retains a manual sharing path and reports clipboard refusal after successful link creation', async () => {
+it('directs the member to personal products for sharing after addition', async () => {
   state.copy.mockResolvedValue(false); renderToStaticMarkup(<CollaborationScreen />);
   await state.mutation!.onSuccess({ url: 'https://example.test/product?aff=mine' }, item);
-  expect(state.toast).toHaveBeenCalledWith(expect.stringContaining('Link đã tạo'), 'error');
+  expect(state.toast).toHaveBeenCalledWith(expect.stringContaining('Sản phẩm của tôi'));
 });

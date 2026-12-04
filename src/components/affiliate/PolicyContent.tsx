@@ -2,8 +2,11 @@ import type { PropsWithChildren } from 'react';
 import { Text, View } from 'react-native';
 import { colors } from '../../theme';
 
-export function PolicyParagraphs({ items }: { items: readonly string[] }) {
-  return <View style={{ gap: 10 }}>{items.map(text => <Text key={text} selectable style={{ fontSize: 14, lineHeight: 23, color: colors.text }}>{text}</Text>)}</View>;
+export function PolicyParagraphs({ items, emphasizeLabels = false }: { items: readonly string[]; emphasizeLabels?: boolean }) {
+  return <View style={{ gap: emphasizeLabels ? 12 : 10 }}>{items.map(text => {
+    const separator = emphasizeLabels ? text.indexOf(':') : -1;
+    return <Text key={text} selectable style={{ fontSize: 14, lineHeight: 23, color: colors.text }}>{separator > 0 && separator < 70 ? <><Text style={{ fontWeight: '700' }}>{text.slice(0, separator + 1)}</Text>{text.slice(separator + 1)}</> : text}</Text>;
+  })}</View>;
 }
 
 export function PolicyNote({ children }: PropsWithChildren) {

@@ -1,5 +1,7 @@
 # Referral leaderboard reference
 
+> Superseded for modern referral programs (2026-12-04): monthly Top50 and automatic annual ranks now use separate periodType requests. Annual rank has no enrollment/capacity; highest-rank bundles issue at year-end. Issuance notifications open /my-offers, results open /referral-rewards. Full current implementation/QA: ../../../docs/handoffs/referral-top50-annual-rewards.md. Legacy API compatibility remains.
+
 - `app/leaderboard.tsx` replaces generic DataList with an authenticated, account-scoped query plus rank-configuration and invitation queries. Week/month/quarter/all tabs reset pagination; list pages have ten members. Separate invitation errors/retry remain visible in the sharing panel. Finite-period responses must identify the selected period; older backends fail visibly.
 - `LeaderboardView`: red/gold SVG trophy banner, compact table/top-three accents/current-user marker, own rank/stat panel, actual benefits/policy navigation, compact invitation-link controls and five-tier legend. Desktop has a sidebar; mobile stacks panels and scrolls the 520px table internally without page overflow.
 - Reuse AffiliateRankIcon: rank 1 bronze, 2 silver, 3 gold, 4 blue platinum, 5 purple diamond, matching supplied badges. Leaderboard positions have separate numeric top-three markers. Tier names/thresholds/rates come from API configuration, not fixed sample values. Own entry comes from backend, not only the visible page. Public member avatars fall back when missing/failed.

@@ -30,6 +30,11 @@ it('marks a notification read before navigating to the actual order', async () =
   expect(state.request).toHaveBeenCalledWith('PUT', '/notifications/n1/read');
   expect(state.push).toHaveBeenCalledWith({ pathname: '/order/[id]', params: { id: 'order-1' } });
 });
+it.each([['REFERRAL_RESULT', '/referral-rewards'], ['REFERRAL_REWARD', '/my-offers']])('opens %s from the inbox after recording read state', async (type, path) => {
+  const reward = { ...item, type, targetType: 'ReferralRewardGrant' };
+  renderToStaticMarkup(<Notifications />); state.props!.onOpen(reward); expect(state.mutate).toHaveBeenCalledWith(reward);
+  state.mutation!.onSuccess(await state.mutation!.mutationFn(reward)); expect(state.request).toHaveBeenCalledWith('PUT', '/notifications/n1/read'); expect(state.push).toHaveBeenCalledWith({ pathname: path });
+});
 it('bulk read uses existing endpoints and refreshes the cache even after failure', async () => {
   renderToStaticMarkup(<Notifications />); state.request.mockRejectedValueOnce(new Error('offline'));
   await expect(state.mutation!.mutationFn(null)).rejects.toThrow('offline'); await state.mutation!.onSettled();

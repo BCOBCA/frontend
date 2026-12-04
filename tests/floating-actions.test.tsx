@@ -12,7 +12,7 @@ vi.mock('react-native', () => ({
   Modal: ({ children, onRequestClose }: { children: React.ReactNode; onRequestClose: () => void }) => { state.close = onRequestClose; return <div role="dialog">{children}</div>; },
   Pressable: ({ children, accessibilityLabel, onPress, disabled }: { children: React.ReactNode; accessibilityLabel: string; onPress: () => unknown; disabled?: boolean }) => { state.actions[accessibilityLabel] = onPress; state.disabled[accessibilityLabel] = !!disabled; return <button disabled={disabled}>{children}</button>; },
 }));
-vi.mock('lucide-react-native', () => Object.fromEntries(['PhoneCall', 'MessageCircle', 'Phone', 'Heart', 'CircleAlert', 'UsersRound', 'X', 'ExternalLink', 'UserRound', 'ShoppingBasket', 'Gift', 'ChevronsRight', 'Link2', 'Copy', 'Share2'].map(name => [name, () => null])));
+vi.mock('lucide-react-native', () => Object.fromEntries(['PhoneCall', 'MessageCircle', 'MessageSquare', 'Phone', 'Heart', 'CircleAlert', 'UsersRound', 'X', 'ExternalLink', 'UserRound', 'ShoppingBasket', 'Gift', 'ChevronsRight', 'Link2', 'Copy', 'Share2'].map(name => [name, () => null])));
 vi.mock('expo-clipboard', () => ({ setStringAsync: state.copy }));
 vi.mock('react-native-svg', () => ({ SvgXml: () => <svg /> }));
 vi.mock('@bwip-js/generic', () => ({ toSVG: state.encode }));
@@ -21,8 +21,9 @@ beforeEach(() => { state.actions = {}; state.disabled = {}; vi.clearAllMocks(); 
 it('renders all six support actions and delegates the selected destination', () => {
   const select = vi.fn();
   const html = renderToStaticMarkup(<SupportPopover bottom={120} onClose={vi.fn()} onSelect={select} />);
-  for (const label of ['Tổng đài', 'Chat với shop', 'Liên hệ lại', 'Sản phẩm yêu thích', 'Phản hồi', 'Về chúng tôi']) expect(html).toContain(label);
+  for (const label of ['Tổng đài', 'Chat với shop', 'Liên hệ lại', 'Sản phẩm yêu thích', 'Phản hồi và hỗ trợ', 'Về chúng tôi']) expect(html).toContain(label);
   state.actions['Sản phẩm yêu thích'](); expect(select).toHaveBeenCalledWith('favorites');
+  state.actions['Phản hồi và hỗ trợ'](); expect(select).toHaveBeenCalledWith('feedback');
 });
 it('dismisses the support popover by backdrop and platform Back/Escape', () => {
   const close = vi.fn(); renderToStaticMarkup(<SupportPopover bottom={120} onClose={close} onSelect={vi.fn()} />);
