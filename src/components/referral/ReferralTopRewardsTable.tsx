@@ -7,7 +7,7 @@ const columns = [1.2, 1.15, 1.5, 2.3];
 const money = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`;
 export function ReferralTopRewardsTable({ program }: { program: ReferralProgram }) {
   return <View style={{ gap: 10, minWidth: 0 }}>
-    <View style={s.title}><Gift size={19} color="#D9232C" /><Text accessibilityRole="header" aria-level={3} style={s.heading}>Voucher theo vị trí / nhóm Top tháng {program.month}</Text></View>
+    <View style={s.title}><Gift size={19} color="#D9232C" /><Text accessibilityRole="header" aria-level={3} style={s.heading}>Voucher theo vị trí / nhóm Top tháng</Text></View>
     {!program.topRewards.length ? <Text style={s.muted}>Chưa có thông tin phần thưởng Top.</Text> : <ScrollView horizontal style={{ maxWidth: '100%' }} contentContainerStyle={{ flexGrow: 1 }} accessibilityLabel="Cuộn ngang để xem đủ bảng voucher Top tháng">
       <View role="table" accessibilityLabel="Voucher thưởng Top 50 hàng tháng" style={s.table}>
         <View role="row" style={[s.row,s.header]}>{['Nhóm hạng','Số lượng voucher','Mệnh giá / voucher','Điều kiện nhận thưởng'].map((label,index) => <View role="columnheader" key={label} style={[s.cell,{ flex: columns[index] }]}><Text style={s.headerText}>{label}</Text></View>)}</View>

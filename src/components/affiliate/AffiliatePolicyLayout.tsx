@@ -49,7 +49,7 @@ export function AffiliatePolicyLayout({ sections, policy, variant = 'affiliate',
           const Icon = menuIcons[index];
           return <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active === index }} onPress={() => goTo(index)}
             style={({ pressed }) => [styles.menuItem, { backgroundColor: active === index ? colors.primary : '#FFF7F8', opacity: pressed ? .8 : 1 }]}>
-            <Icon size={17} color={active === index ? colors.surface : colors.primary} />
+            <View style={styles.menuIcon}><Icon size={20} color={active === index ? colors.surface : colors.primary} /></View>
             <Text style={[styles.menuLabel, { color: active === index ? colors.surface : colors.text }]}>{index + 1}. {label}</Text>
           </Pressable>;
         })}
@@ -105,6 +105,7 @@ const styles = StyleSheet.create({
   menu: { flexGrow: 0, flexShrink: 0, backgroundColor: colors.surface, borderRadius: 12 },
   menuContent: { padding: 8, gap: 6 },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 6 },
+  menuIcon: { width: 20, height: 20, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   menuLabel: { flexShrink: 1, fontSize: 12, lineHeight: 18, fontWeight: '600' },
   content: { flex: 1, minWidth: 0 },
   contentContainer: { gap: 12, paddingBottom: 28 },

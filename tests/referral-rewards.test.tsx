@@ -18,7 +18,7 @@ it('shows all configured rank bundles, their totals and current/next highlights 
   expect(html).toContain('Mỗi Rank chỉ có một người');
   expect(html).toContain('hạng cao nhất còn trống');
   expect(html).not.toContain('Không giới hạn số người đạt');
-  for (const heading of ['Hạng và bộ voucher cuối năm 2026','Điều kiện (lượt hợp lệ/năm)','Bộ voucher nhận được','Tổng giá trị']) expect(html).toContain(heading);
+  for (const heading of ['Hạng và bộ voucher cuối năm','Điều kiện (lượt hợp lệ/năm)','Bộ voucher nhận được','Tổng giá trị']) expect(html).toContain(heading);
   expect(html.match(/role="columnheader"/g)).toHaveLength(4);
   for (let level = 0; level < 5; level++) expect(html).toContain(`data-legacy-level="${level}"`);
 });

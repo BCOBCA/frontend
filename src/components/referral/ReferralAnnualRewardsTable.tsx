@@ -17,7 +17,7 @@ export function ReferralAnnualRewardsTable({ program,currentRank,nextRank }: { p
   const [selectedRank,setSelectedRank] = useState<number | null>(null);
   const selected = program.ranks.find(rank => rank.rank === selectedRank);
   return <View style={{ gap: 10,minWidth: 0 }}>
-    <View style={s.title}><Gift size={21} color="#D9232C" /><View style={{ flex: 1,gap: 4 }}><Text accessibilityRole="header" aria-level={3} style={s.heading}>Hạng và bộ voucher cuối năm {program.month}</Text><Text style={s.muted}>Tích lũy lượt giới thiệu hợp lệ trong năm để cạnh tranh hạng và nhận bộ voucher tương ứng.</Text></View><View style={s.gift}><Gift size={27} color="#E8A143" /></View></View>
+    <View style={s.title}><Gift size={21} color="#D9232C" /><View style={{ flex: 1,gap: 4 }}><Text accessibilityRole="header" aria-level={3} style={s.heading}>Hạng và bộ voucher cuối năm</Text><Text style={s.muted}>Tích lũy lượt giới thiệu hợp lệ trong năm để cạnh tranh hạng và nhận bộ voucher tương ứng.</Text></View><View style={s.gift}><Gift size={27} color="#E8A143" /></View></View>
     <ScrollView horizontal style={{ maxWidth: '100%' }} contentContainerStyle={{ flexGrow: 1 }} accessibilityLabel="Cuộn ngang để xem đủ bảng hạng và bộ voucher cuối năm">
       <View role="table" accessibilityLabel={`Hạng và bộ voucher cuối năm ${program.month}`} style={s.table}>
         <View role="row" style={[s.row,s.header]}>{['Hạng','Điều kiện (lượt hợp lệ/năm)','Bộ voucher nhận được','Tổng giá trị'].map((label,index) => <View role="columnheader" key={label} style={[s.cell,{ flex: widths[index] }]}><Text style={s.headerText}>{label}</Text></View>)}</View>
