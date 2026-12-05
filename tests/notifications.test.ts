@@ -1,11 +1,25 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Notification, Page } from '../src/types/api';
+import { QueryClient } from '@tanstack/react-query';
+import { refreshNotificationQueries } from '../src/services/notification-queries';
 import { notificationCategory, notificationCounts, filterNotifications, loadNotifications, markAllNotificationsRead, notificationTarget } from '../src/services/notifications';
 
 const item = (id: string, targetType = 'Order', readAt: string | null = null): Notification => ({ id, targetType, targetId: `target-${id}`, title: `Thông báo ${id}`, body: 'Nội dung', readAt, createdAt: `2026-11-${id.padStart(2, '0')}T02:00:00Z` });
 const page = (items: Notification[], index: number, totalPages: number): Page<Notification> => ({ items, page: index, pageSize: 100, totalItems: 101, totalPages });
 
 describe('notification inbox behavior', () => {
+  it.each(['REFERRAL_POLICY_PUBLISHED', 'REFERRAL_POLICY_ACTIVE'])('opens %s in referral policy details', type => {
+    expect(notificationTarget({ ...item('1', 'ReferralPolicy'), type })).toEqual({ pathname: '/info/referral' });
+  });
+  it('invalidates cached referral policies and rewards when notification data changes', async () => {
+    const client = new QueryClient();
+    const keys = [['referral-program', 'MONTHLY_TOP', '2026-12'], ['referral-leaderboard', 'user', 'MONTHLY_TOP'], ['referral-me', 'user'], ['referral-reward-history', 'user'], ['vouchers', 'mine', 'user']];
+    for (const key of [...keys, ['products']]) client.setQueryData(key, { old: true });
+    await refreshNotificationQueries(client);
+    for (const key of keys) expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(['products'])?.isInvalidated).toBe(false);
+    client.clear();
+  });
   it('classifies metadata without treating words in a message as a category', () => {
     expect(notificationCategory(item('1'))).toBe('orders');
     expect(notificationCategory(item('2', 'Voucher'))).toBe('promotions');

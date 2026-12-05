@@ -26,25 +26,25 @@ export function ReferralHero({ wide }: { wide: boolean }) {
     {wide && <View style={s.art}><GiftArtwork /></View>}
     <View style={{ gap: 3, maxWidth: wide ? '80%' : '100%' }}>
       <Text style={s.eyebrow}>CHƯƠNG TRÌNH GIỚI THIỆU BẠN BÈ</Text>
-      <Text accessibilityRole="header" aria-level={2} style={[s.heading, { fontSize: wide ? 28 : 23, lineHeight: wide ? 35 : 29 }]}>Giới thiệu bạn bè – <Text style={{ color: '#FFDC64', fontStyle: 'italic' }}>Nhận thưởng kép</Text></Text>
+      <Text accessibilityRole="header" aria-level={2} style={[s.heading, { fontSize: wide ? 20 : 18, lineHeight: wide ? 26 : 24 }]}>Giới thiệu bạn bè – <Text style={{ color: '#FFDC64', fontStyle: 'italic' }}>Nhận thưởng kép</Text></Text>
       <Text style={s.subtitle}>Đua Top 50 mỗi tháng và tích lũy Rank trong năm để nhận bộ voucher giá trị lớn!</Text>
       <View style={[s.features, { gap: wide ? 16 : 10 }]}>{[
         { Icon: Trophy, title: 'Top 50 hàng tháng', detail: 'Nhận voucher hấp dẫn' },
         { Icon: Crown, title: 'Tích lũy Rank cả năm', detail: 'Nhận bộ voucher giá trị' },
         { Icon: InfinityIcon, title: 'Cơ hội không giới hạn', detail: 'Giới thiệu càng nhiều, quà càng lớn' },
-      ].map(({ Icon, title, detail }) => <View key={title} style={[s.feature, !wide && { flex: 1, flexDirection: 'column', alignItems: 'flex-start', gap: 6 }]}><View style={s.coin}><Icon size={21} color="#FFF2AE" /></View><View style={{ gap: 4 }}><Text style={[s.featureTitle, !wide && { fontSize: 12 }]}>{title}</Text>{wide && <Text style={s.featureDetail}>{detail}</Text>}</View></View>)}</View>
+      ].map(({ Icon, title, detail }) => <View key={title} style={[s.feature, !wide && { flex: 1, flexDirection: 'column', alignItems: 'flex-start', gap: 4 }]}><View style={s.coin}><Icon size={16} color="#FFF2AE" /></View><View style={{ gap: 2 }}><Text style={s.featureTitle}>{title}</Text>{wide && <Text style={s.featureDetail}>{detail}</Text>}</View></View>)}</View>
     </View>
   </View>;
 }
 const s = StyleSheet.create({
   hero: { backgroundColor: '#CF101C', borderRadius: 12, overflow: 'hidden', position: 'relative', paddingVertical: 12 },
-  art: { position: 'absolute', right: 0, bottom: 0, width: 280, height: 154 },
-  eyebrow: { color: 'white', fontSize: 12, fontWeight: '700', alignSelf: 'flex-start', backgroundColor: '#F23943', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 3 },
-  heading: { color: '#FFFFFF', fontWeight: '800' },
-  subtitle: { color: '#FFFFFF', fontSize: 13, lineHeight: 18 },
+  art: { position: 'absolute', right: 0, bottom: 0, width: 220, height: 130 },
+  eyebrow: { color: 'white', fontSize: 10, fontWeight: '700', alignSelf: 'flex-start', backgroundColor: '#F23943', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 3 },
+  heading: { color: '#FFFFFF', fontWeight: '700' },
+  subtitle: { color: '#FFFFFF', fontSize: 12, lineHeight: 17 },
   features: { flexDirection: 'row', gap: 22, marginTop: 5 },
   feature: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  coin: { height: 34, width: 34, borderRadius: 24, backgroundColor: '#F57800', borderWidth: 2, borderColor: '#EE6100', alignItems: 'center', justifyContent: 'center' },
-  featureTitle: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
-  featureDetail: { color: '#FFFFFF', fontSize: 12 },
+  coin: { height: 26, width: 26, borderRadius: 24, backgroundColor: '#F57800', borderWidth: 2, borderColor: '#EE6100', alignItems: 'center', justifyContent: 'center' },
+  featureTitle: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
+  featureDetail: { color: '#FFFFFF', fontSize: 11 },
 });

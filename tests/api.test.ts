@@ -121,6 +121,8 @@ describe('API session recovery', () => {
     // Even a legacy registration response containing credentials must never create a client session.
     transport.onPost('/auth/register').reply(201, authReply);
     await api.registerAccount({ email: 'new@example.com', password: 'StrongPassword123!' });
+    expect(JSON.parse(transport.history.post[0].data)).toMatchObject({ email: 'new@example.com', registrationPlatform: 'web', registrationDeviceId: expect.stringMatching(/^reg_/) });
+    expect(JSON.parse(transport.history.post[0].data)).not.toHaveProperty('ipAddress');
     expect(changed).not.toHaveBeenCalled();
     expect(transport.history.post.map(r => r.url)).toEqual(['/auth/register']);
     client.onGet('/public-check').reply(200, { success: true, data: {} });

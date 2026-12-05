@@ -35,3 +35,19 @@ it('uses the immutable issued grant bundle when a historical result has no bundl
   const html = renderToStaticMarkup(<ReferralRewardMonth result={{ ...result, month: '2026', periodType: 'ANNUAL_RANK', rankRewards: [], rankReward: null, grants: [{ ...result.grants[0], type: 'ANNUAL_RANK', value: 0, rewards: [{ name: 'Snapshot voucher', value: 30000, quantity: 2 }], issuedAt: '2026-12-31T17:00:00Z' }] }} />);
   expect(html).toContain('Snapshot voucher'); expect(html).toContain('2 voucher'); expect(html).toContain('60.000 VNĐ'); expect(html).toContain('Ngày trao thưởng:'); expect(html).not.toContain('Không có phần thưởng');
 });
+it('shows all monthly snapshot vouchers and falls back to the full grant bundle before legacy first reward', () => {
+  const rewards = [{ name: 'Monthly A',value: 20000,quantity: 2 },{ name: 'Monthly B',value: 30000,quantity: 3 }];
+  for (const topRewards of [rewards,undefined]) {
+    const html = renderToStaticMarkup(<ReferralRewardMonth result={{ ...result,periodType: 'MONTHLY_TOP',rankReward: null,topReward: rewards[0],topRewards,totalValue: 130000,grants: [{ ...result.grants[1],type: 'MONTHLY_TOP',quantity: 5,rewards }] }} />);
+    for (const text of ['Monthly A','Monthly B','5 voucher','130.000']) expect(html).toContain(text);
+  }
+});
+it('shows inline award terms while awaiting approval without exposing premature voucher codes', () => {
+  const inline = { name: 'Inline reward', value: 30000, quantity: 1, validDays: 30, isInline: true, definitionId: 'frozen-definition', discountType: 'FIXED', discountValue: 30000 };
+  for (const status of ['AWAITING_APPROVAL', 'PENDING', 'ISSUING', 'FAILED']) {
+    const html = renderToStaticMarkup(<ReferralRewardMonth result={{ ...result, periodType: 'MONTHLY_TOP', rankReward: null, topReward: null, topRewards: [inline], grants: [{ ...result.grants[0], type: 'MONTHLY_TOP', status, quantity: 1, rewards: [inline] }] }} />);
+    expect(html).toContain('Inline reward'); expect(html).toContain('30 ngày');
+    expect(html).not.toContain('UNIT-USED'); expect(html).not.toContain('UNIT-HELD');
+    if (status === 'AWAITING_APPROVAL') { expect(html).toContain('Chờ quản trị viên duyệt trao thưởng'); expect(html).toContain('Đã tạo 0/1 voucher'); }
+  }
+});

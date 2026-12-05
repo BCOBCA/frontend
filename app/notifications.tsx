@@ -6,6 +6,7 @@ import { request } from '../src/services/api';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { queryClient, useAuth } from '../src/stores/auth';
 import { PushNotificationSettings } from '../src/components/common/PushNotificationSettings';
+import { refreshNotificationQueries } from '../src/services/notification-queries';
 import { NotificationsView } from '../src/components/notifications/NotificationsView';
 import { loadNotifications, markAllNotificationsRead, notificationTarget, type NotificationCategory, type NotificationSort, type NotificationStatus } from '../src/services/notifications';
 
@@ -27,7 +28,7 @@ function Inbox({ accountId }: { accountId: string }) {
       else await markAllNotificationsRead(query.data ?? [], mark);
       return item;
     },
-    onSuccess: item => { if (item) { const target = notificationTarget(item); if (target) router.push(target); } },
+    onSuccess: item => { if (item) { const target = notificationTarget(item); if (target?.pathname === '/info/referral') void refreshNotificationQueries(queryClient); if (target) router.push(target); } },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['notifications', accountId] }),
   });
   return <NotificationsView items={query.data} category={category} status={status} sort={sort} page={page}

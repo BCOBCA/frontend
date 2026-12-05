@@ -1,6 +1,7 @@
 import { create, isAxiosError, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { Platform } from 'react-native';
 import { deleteRefreshToken, readRefreshToken, saveRefreshToken } from './token-storage';
+import { registrationDeviceEvidence } from './registration-device';
 import type { Profile } from '../types/api';
 
 type Envelope<T> = { success: boolean; message: string; data: T; errors: Record<string, string[]> | null };
@@ -50,7 +51,7 @@ export async function acceptSession(result: AuthResult, allowIdentityChange = fa
 }
 export async function clearSession() { sessionGeneration++; accessToken = null; accessTokenExpiresAt = 0; sessionUserId = null; refreshRetryAt = 0; refreshFailure = null; await deleteRefreshToken(); }
 export async function registerAccount(input: unknown): Promise<void> {
-  await transport.post('/auth/register', input);
+  await transport.post('/auth/register', { ...(input as Record<string,unknown>),...await registrationDeviceEvidence() });
 }
 export function loginSession(input: unknown): Promise<AuthResult> {
   return withSessionLock(async () => {

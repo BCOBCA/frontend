@@ -6,7 +6,7 @@ import { productAffiliatePolicy } from '../components/affiliate/product-affiliat
 import { Status } from '../components/common/ui';
 import { ReferralRewards } from '../components/referral/ReferralRewards';
 import { referralPolicy } from '../components/referral/referral-policy-content';
-import { currentReferralMonth, referralDateTime, referralPeriodQuery, type ReferralProgram } from '../components/referral/program';
+import { currentReferralMonth, referralDateTime, referralOrderMinimum, referralPeriodQuery, type ReferralProgram } from '../components/referral/program';
 import { colors } from '../theme';
 import { request } from '../services/api';
 import type { AffiliatePolicy } from '../types/api';
@@ -18,7 +18,7 @@ export default function ProgramPolicyScreen({ referral = false }: { referral?: b
   if (!referral) return <AffiliatePolicyLayout sections={productAffiliatePolicy} policy={policy} />;
   return <AffiliatePolicyLayout variant="referral" sections={referralPolicy} policy={policy} sectionExtras={index => <>
     {index === 1 && <><Status loading={annual.isLoading} error={annual.error} retry={() => void annual.refetch()} /><Text style={{ color: colors.muted, lineHeight: 22 }}>Tự động xét mọi tài khoản có lượt hợp lệ; không cần đăng ký. Mỗi Rank chỉ một người, mỗi người một hạng, xét từ cao xuống và phải đạt ngưỡng tối thiểu. Hạng không có ai đủ điều kiện để trống.</Text></>}
-    {index === 3 && <Text style={{ color: colors.primary, lineHeight: 22 }}>Không yêu cầu giá trị đơn tối thiểu. Người được mời đăng ký qua link hoặc mã giới thiệu, có đơn giao thành công và hết 7 ngày bảo vệ, đáp ứng điều kiện thanh toán và không còn hoàn trả hoặc tranh chấp chưa xử lý thì được ghi nhận một lượt hợp lệ, dùng chung cho Top tháng và hạng năm.</Text>}
+    {index === 3 && <Text style={{ color: colors.primary, lineHeight: 22 }}>{referralOrderMinimum(annual.data?.minOrderAmount)} Người được mời đăng ký qua link hoặc mã giới thiệu, có đơn giao thành công và hết 7 ngày bảo vệ, đáp ứng điều kiện thanh toán và không còn hoàn trả hoặc tranh chấp chưa xử lý thì được ghi nhận một lượt hợp lệ theo chính sách kỳ.</Text>}
     {index === 4 && annual.data?.publishedAt && <Text style={{ color: colors.muted, lineHeight: 22 }}>Kỳ năm {year}: từ {referralDateTime(annual.data.startsAt)} đến trước {referralDateTime(annual.data.endsAt)} (giờ Việt Nam).</Text>}
     {index === 5 && <><Status loading={monthly.isLoading} error={monthly.error} retry={() => void monthly.refetch()} />{monthly.data && <ReferralRewards program={monthly.data} showPublicationStatus={false} />}</>}
     {index === 6 && <><Status loading={annual.isLoading} error={annual.error} retry={() => void annual.refetch()} />{annual.data && <ReferralRewards program={annual.data} showPublicationStatus={false} />}</>}

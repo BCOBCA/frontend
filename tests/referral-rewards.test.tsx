@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { ReferralRewards } from '../src/components/referral/ReferralRewards';
 import { ReferralRankVoucherDialog } from '../src/components/referral/ReferralRankVoucherDialog';
+import { ReferralRewardSummary } from '../src/components/referral/ReferralRewardSummary';
 import type { ReferralProgram } from '../src/components/referral/program';
 vi.mock('react-native', () => ({ View: ({ children, accessibilityLabel, role }: React.PropsWithChildren<{ accessibilityLabel?: string; role?: string }>) => <div role={role} aria-label={accessibilityLabel}>{children}</div>, Modal: ({ children }: React.PropsWithChildren) => <div>{children}</div>, ScrollView: ({ children }: React.PropsWithChildren) => <div>{children}</div>, Pressable: ({ children, accessibilityLabel }: React.PropsWithChildren<{ accessibilityLabel?: string }>) => <button aria-label={accessibilityLabel}>{children}</button>, Text: ({ children }: React.PropsWithChildren) => <span>{children}</span>, StyleSheet: { create: (value: unknown) => value } }));
 vi.mock('lucide-react-native', () => ({ X: () => <i />, Gift: () => <i />, Crown: () => <i />, Users: () => <i />, Ticket: () => <i />, CircleCheck: () => <i />, Info: () => <i /> }));
@@ -36,4 +37,12 @@ it('renders monthly rewards as a table with zero-spend voucher terms and no dupl
   expect(html).toContain('role="table"');
   expect(html).not.toContain('Top 1 · Top 1');
   expect(html).not.toContain('Từ 3 lượt');
+});
+it('shows every monthly voucher, per-person quantity and total value in summary and detailed table', () => {
+  const reward = { name: 'Monthly first',value: 20000,quantity: 2,minOrderAmount: 40000,validDays: 30,minSuccessfulReferrals: 4 };
+  const program = { month: '2027-01',periodType: 'MONTHLY_TOP',minOrderAmount: 80000,publishedAt: '2027-01-01',ranks: [],topRewards: [{ id: 'bundle',name: 'Monthly pack',fromPosition: 1,toPosition: 3,minSuccessfulReferrals: 4,reward,rewards: [reward,{ ...reward,name: 'Monthly second',value: 30000,quantity: 3 }] }] } as unknown as ReferralProgram;
+  const html = renderToStaticMarkup(<ReferralRewards program={program} />);
+  for (const text of ['Monthly first','Monthly second','5 voucher','130.000','2 ×','3 ×','Từ 4 lượt','80.000']) expect(html).toContain(text);
+  const summary = renderToStaticMarkup(<ReferralRewardSummary program={program} />);
+  expect(summary).toContain('5 voucher'); expect(summary).not.toContain('2 voucher');
 });

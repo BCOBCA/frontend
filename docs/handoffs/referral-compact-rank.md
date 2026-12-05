@@ -1,0 +1,10 @@
+# Compact referral page and annual standings
+
+- Hero retains the original red/gold gradient and gift art; type and artwork are smaller. Header gap stays 16px.
+- Content cards reuse shared `styles.card` and theme tokens. Monthly and annual standings use `ReferralLeaderboard`, a compact table with real positions, names, counts and annual API-assigned Rank. Monthly preview shows three members; expanded mode retains page-based Top50 limits.
+- Annual query uses `periodType=ANNUAL_RANK`, selected year and independent pagination; loading, errors, empty state and year reset are handled. Reward configurations remain below standings.
+- `ReferralPeriodPicker` replaces scrolling lists with compact three-column grids. Month mode navigates years and retains the rolling 120-month boundary, year mode includes eleven years, and future months are disabled. Selection closes immediately; current-period shortcut, close button, backdrop and Escape dismiss are supported. Browser checked on desktop and a small viewport with no dialog scrollbars.
+- Both reward details use `ReferralRewardsDialog`: top-right close, dismissible backdrop, no bottom close button, vertical scrolling beneath a fixed header. Dialog max width is 1040px. At viewport widths >=768px the annual rewards table renders without a horizontal ScrollView and fits all four columns; mobile keeps horizontal table scrolling. Dialog tests cover both reward periods and responsive routing; browser verified no horizontal overflow at 875px CSS viewport.
+- Backend companion change removes the annual leaderboard rejection; its existing annual-placement and closed-snapshot logic supplies the same DTO.
+- Current frontend `.env` targets the hosted Render API, which still rejects annual leaderboards until the backend change is deployed. No deployment or live data changes performed.
+- Verification: focused referral tests, typecheck, ESLint and web export; browser inspected at 1920px and 375px. Backend live/paginated/closed leaderboard regression uses isolated PostgreSQL.

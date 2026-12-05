@@ -40,6 +40,13 @@ it('bulk read uses existing endpoints and refreshes the cache even after failure
   await expect(state.mutation!.mutationFn(null)).rejects.toThrow('offline'); await state.mutation!.onSettled();
   expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['notifications', 'user-a'] });
 });
+it('refreshes referral policy cache before opening a policy notification', async () => {
+  const policy = { ...item, targetType: 'ReferralPolicy', type: 'REFERRAL_POLICY_ACTIVE' };
+  renderToStaticMarkup(<Notifications />);
+  state.mutation!.onSuccess(await state.mutation!.mutationFn(policy));
+  expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['referral-program'] });
+  expect(state.push).toHaveBeenCalledWith({ pathname: '/info/referral' });
+});
 it('does not fetch or render private notifications for guests', () => {
   state.user = null; expect(renderToStaticMarkup(<Notifications />)).toContain('Đăng nhập'); expect(state.query).toBeUndefined(); expect(state.props).toBeUndefined();
 });
