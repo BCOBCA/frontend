@@ -31,6 +31,12 @@ describe('shared product card', () => {
     state.actions.get('Thêm Laptop mẫu vào giỏ hàng')!();
     expect(state.push).toHaveBeenCalledWith('/login');
   });
+  it('shows the API rating and review count on the Home product card', () => {
+    const html = renderToStaticMarkup(<ProductCard item={{ ...product, rating: 4, reviewCount: 5 }} width={184} />);
+    expect(html).toContain('data-icon="Star"');
+    expect(html).toContain('4.0 (5)');
+    expect(html).not.toContain('Chưa có đánh giá');
+  });
   it('adds the displayed variant and keeps favorites working', async () => {
     state.user = { id: 'member' };
     renderToStaticMarkup(<ProductCard item={{ ...product, isFavorite: true }} width={220} />);

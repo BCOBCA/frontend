@@ -37,7 +37,7 @@ export function ReviewForm({ itemId, name, onBusyChange, onSaved, batchRef, batc
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['my-review', itemId] }),
-        ...['reviews', 'orders', 'order', 'dealer', 'dealers'].map(key => queryClient.invalidateQueries({ queryKey: [key] })),
+        ...['reviews', 'products', 'brand-products', 'product', 'favorites', 'orders', 'order', 'dealer', 'dealers'].map(key => queryClient.invalidateQueries({ queryKey: [key] })),
       ]);
       if (onSaved) { showToast('Đánh giá của bạn đã được đăng.'); onSaved(); }
     },

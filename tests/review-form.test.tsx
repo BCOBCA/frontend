@@ -48,6 +48,10 @@ it('refreshes orders and notifies the popup after the first submission', async (
   await state.mutation!.onSuccess(); state.mutation!.onSettled();
   expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['my-review', 'line-1'] });
   expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['reviews'] });
+  expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['products'] });
+  expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['brand-products'] });
+  expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['product'] });
+  expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['favorites'] });
   expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['orders'] });
   expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['order'] });
   expect(state.invalidate).toHaveBeenCalledWith({ queryKey: ['dealer'] });
