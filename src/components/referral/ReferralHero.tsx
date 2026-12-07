@@ -2,14 +2,14 @@ import { Text, View, StyleSheet } from 'react-native';
 import { Crown, Infinity as InfinityIcon, Trophy } from 'lucide-react-native';
 import Svg, { Defs, LinearGradient, Stop, Path, Rect, G } from 'react-native-svg';
 
-function GiftArtwork() {
-  return <Svg width="100%" height="100%" viewBox="0 0 350 190" aria-hidden>
+export function GiftArtwork({ standalone = false }: { standalone?: boolean }) {
+  return <Svg width="100%" height="100%" viewBox={standalone ? '60 -10 290 200' : '0 0 350 190'} aria-hidden>
     <Defs>
       <LinearGradient id="ref-gold" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FFF2B0" /><Stop offset=".45" stopColor="#FFD34B" /><Stop offset="1" stopColor="#ED9400" /></LinearGradient>
       <LinearGradient id="ref-box" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FF7939" /><Stop offset=".5" stopColor="#F62A12" /><Stop offset="1" stopColor="#B80610" /></LinearGradient>
       <LinearGradient id="ref-lid" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FFF8D7" /><Stop offset="1" stopColor="#FFC763" /></LinearGradient>
     </Defs>
-    <Path d="M0 163Q70 88 145 146T350 131V190H0Z" fill="#FF573C" opacity=".75" /><Path d="M0 177Q80 130 174 171T350 158V190H0Z" fill="#FF9C60" opacity=".45" />
+    {!standalone && <><Path d="M0 163Q70 88 145 146T350 131V190H0Z" fill="#FF573C" opacity=".75" /><Path d="M0 177Q80 130 174 171T350 158V190H0Z" fill="#FF9C60" opacity=".45" /></>}
     <G transform="translate(157 40) rotate(10 70 65)">
       <Path d="M10 43h135v99Q77 157 10 139Z" fill="url(#ref-box)" stroke="#FFB64D" strokeWidth="1" /><Path d="m109 43 36-7v107l-36 7Z" fill="#B90B0D" opacity=".45" />
       <Rect x="0" y="26" width="155" height="34" rx="6" fill="url(#ref-lid)" stroke="#FFF0B1" /><Path d="M62 27h27v123l-27-2Z" fill="url(#ref-gold)" />
