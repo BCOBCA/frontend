@@ -20,7 +20,7 @@ vi.mock('../src/components/affiliate/ShareLinkActions', () => ({ ShareLinkAction
 vi.mock('../src/components/affiliate/AffiliateCatalogGrid', () => ({ AffiliateCatalogGrid: (props: NonNullable<typeof state.grid>) => { state.grid = props; return <p>Affiliate catalog</p>; } }));
 vi.mock('../src/components/affiliate/CollaborationSidebar', () => ({ AffiliateIncomeCard: () => null, CollaborationHelp: () => null }));
 const item: AffiliateProduct = { id: 'product-one', name: 'Tai nghe', imageUrl: '', price: 100, salePrice: 80, variantId: 'variant', availableStock: 1, rating: null, reviewCount: 0, commissionRate: 0.02, estimatedCommission: 1.6 };
-beforeEach(() => { viewportWidth = 1200; vi.clearAllMocks(); state.queries = []; state.user = { id: 'me' }; state.copy.mockResolvedValue(true); });
+beforeEach(() => { viewportWidth = 1200; vi.clearAllMocks(); state.queries = []; state.grid = null; state.user = { id: 'me' }; state.copy.mockResolvedValue(true); });
 it('uses compact shared-header search on small screens and keeps the catalog submit handler', () => {
   viewportWidth = 390; renderToStaticMarkup(<CollaborationScreen />);
   expect(state.page).toMatchObject({ onSearch: undefined, onSubmitSearch: expect.any(Function) });
@@ -34,10 +34,23 @@ it('queries authenticated affiliate products with a user-scoped cache key and pr
   expect(products.queryKey).toEqual(['affiliate-products', 'me', 1, '', '']); await products.queryFn();
   expect(state.request).toHaveBeenCalledWith('GET', '/affiliate/products?page=1&pageSize=12&program=v2');
 });
-it('requires login before showing private products and wallet', () => {
+it('shows the public catalog to guests while keeping wallet queries disabled', async () => {
   state.user = null; const html = renderToStaticMarkup(<CollaborationScreen />);
-  expect(html).toContain('Login required'); expect(html).not.toContain('Affiliate catalog');
-  expect(state.queries.filter(q => ['affiliate', 'affiliate-products'].includes(String(q.queryKey[0]))).every(q => q.enabled === false)).toBe(true);
+  expect(html).not.toContain('Login required'); expect(html).toContain('Affiliate catalog');
+  const products = state.queries.find(q => q.queryKey[0] === 'affiliate-products')!;
+  expect(products.enabled).not.toBe(false);
+  expect(products.queryKey).toEqual(['affiliate-products', 'guest', 1, '', '']);
+  expect(state.queries.find(q => q.queryKey[0] === 'affiliate')!.enabled).toBe(false);
+  expect(state.push).not.toHaveBeenCalled();
+  await products.queryFn(); expect(state.request).toHaveBeenCalledWith('GET', '/affiliate/products?page=1&pageSize=12&program=v2');
+});
+it('redirects a guest to login only when Add is clicked without submitting a selection', () => {
+  state.user = null; renderToStaticMarkup(<CollaborationScreen />);
+  expect(state.grid).not.toBeNull();
+  state.grid!.onGetLink(item);
+  expect(state.push).toHaveBeenCalledWith('/login');
+  expect(state.mutate).not.toHaveBeenCalled();
+  expect(state.request).not.toHaveBeenCalled();
 });
 it('adds a product once and refreshes selections without generating a link', async () => {
   renderToStaticMarkup(<CollaborationScreen />); state.grid!.onGetLink(item); state.grid!.onGetLink(item); expect(state.mutate).toHaveBeenCalledTimes(1);

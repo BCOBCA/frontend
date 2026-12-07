@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
-import { Button, LoginNotice, Page, Status } from '../components/common/ui';
+import { Page, Status } from '../components/common/ui';
 import { AffiliateCategoryStrip } from '../components/affiliate/AffiliateCategoryStrip';
 import { AffiliateCatalogGrid } from '../components/affiliate/AffiliateCatalogGrid';
 import { AffiliateIncomeCard, CollaborationHelp } from '../components/affiliate/CollaborationSidebar';
@@ -27,7 +27,7 @@ export default function CollaborationScreen() {
   const linkLock = useRef(false);
   const categories = useQuery({ queryKey: ['categories', 'collaboration'], queryFn: () => loadAllAffiliateCategories<Category>(page => request<ResultPage<Category>>('GET', `/categories?page=${page}&pageSize=100`)) });
   const wallet = useQuery({ queryKey: ['affiliate', user?.id], queryFn: () => request<Affiliate>('GET', '/affiliate'), enabled: !!user });
-  const products = useQuery({ queryKey: ['affiliate-products', user?.id, filter.page, filter.categoryId, filter.search], queryFn: () => request<ResultPage<AffiliateProduct>>('GET', affiliateProductsPath(filter.page, filter.search, filter.categoryId)), enabled: !!user });
+  const products = useQuery({ queryKey: ['affiliate-products', user?.id ?? 'guest', filter.page, filter.categoryId, filter.search], queryFn: () => request<ResultPage<AffiliateProduct>>('GET', affiliateProductsPath(filter.page, filter.search, filter.categoryId)) });
   const link = useMutation({ mutationFn: (item: AffiliateProduct) => request('PUT', '/affiliate/selections/' + item.id, {}), onSuccess: () => {
     showToast('Đã thêm sản phẩm. Mở Sản phẩm của tôi để lấy link và chia sẻ.');
     void client.invalidateQueries({ queryKey: ['affiliate-products'] });
@@ -43,13 +43,12 @@ export default function CollaborationScreen() {
   const income = <AffiliateIncomeCard wallet={user ? wallet.data : undefined} signedIn={!!user} error={wallet.error ? errorMessage(wallet.error) : undefined} onRetry={() => void wallet.refetch()} onManage={manage} />;
   const help = <CollaborationHelp onPolicy={() => router.push('/info/affiliate')} />;
   return <Page title="Cộng tác" back footerTab="member" search={draft} searchPlaceholder="Tìm kiếm sản phẩm, danh mục..." onSearch={width >= DESKTOP_HEADER_WIDTH ? setDraft : undefined} onSubmitSearch={value => { const search = value.trim().slice(0, 200); setDraft(search); setFilter(current => ({ ...current, page: 1, search })); }}>
-    <View style={{ paddingHorizontal: 18, paddingTop: 12, gap: 8, flexDirection: 'row', flexWrap: 'wrap' }}><Button title="Sản phẩm của tôi" outline onPress={() => router.push('/affiliate-products')} /><Button title="Đơn hàng Affiliate" outline onPress={() => router.push('/affiliate-orders')} /><Button title="Thu nhập" outline onPress={manage} /></View>
     <View style={{ padding: width < 600 ? 12 : 18, gap: 14, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'flex-start' : 'stretch' }}>
 {!wide && income}
       <View style={{ flex: wide ? 1 : undefined, minWidth: 0, gap: 12 }}>
         <AffiliateCategoryStrip categories={categories.data ?? []} selectedId={filter.categoryId} onSelect={categoryId => setFilter(current => ({ ...current, page: 1, categoryId }))} />
         <Status loading={categories.isLoading} error={categories.error} retry={() => void categories.refetch()} />
-        {!user ? <View style={{ backgroundColor: 'white', padding: 16, borderRadius: 12 }}><Text style={{ color: '#666977', fontSize: 13, textAlign: 'center' }}>Đăng nhập để xem sản phẩm Affiliate và thêm vào danh sách của bạn.</Text><LoginNotice /></View> : <AffiliateCatalogGrid items={products.data?.items ?? []} fallbackWidth={Math.min(width, 1180) - (width < 600 ? 24 : 36) - (wide ? 294 : 0)} loading={products.isLoading} error={products.error ? errorMessage(products.error) : undefined} page={filter.page} totalPages={products.data?.totalPages ?? 0} busyId={link.isPending ? link.variables?.id : null} onRetry={() => void products.refetch()} onPage={page => setFilter(current => ({ ...current, page }))} onOpen={item => router.push({ pathname: '/product/[id]', params: { id: item.id } })} onGetLink={item => { if (!linkLock.current) { linkLock.current = true; link.mutate(item); } }} />}
+        <AffiliateCatalogGrid items={products.data?.items ?? []} fallbackWidth={Math.min(width, 1180) - (width < 600 ? 24 : 36) - (wide ? 294 : 0)} loading={products.isLoading} error={products.error ? errorMessage(products.error) : undefined} page={filter.page} totalPages={products.data?.totalPages ?? 0} busyId={link.isPending ? link.variables?.id : null} onRetry={() => void products.refetch()} onPage={page => setFilter(current => ({ ...current, page }))} onOpen={item => router.push({ pathname: '/product/[id]', params: { id: item.id } })} onGetLink={item => { if (!user) { router.push('/login'); return; } if (!linkLock.current) { linkLock.current = true; link.mutate(item); } }} />
       </View>
       {wide ? <View style={{ width: 280, gap: 12 }}>{income}{help}</View> : help}
     </View>

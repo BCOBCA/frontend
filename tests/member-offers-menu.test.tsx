@@ -23,3 +23,9 @@ it('places My Offers directly after My Orders and navigates to the new personal 
   expect(orders).toBeGreaterThan(-1); expect(offers).toBeGreaterThan(orders); expect(offers).toBeLessThan(referrals);
   state.actions['Ưu đãi của tôi'](); expect(state.push).toHaveBeenCalledWith('/my-offers');
 });
+it('places Affiliate Products below My Offers and opens personal affiliate products', () => {
+  const html = renderToStaticMarkup(<Member />);
+  const offers = html.indexOf('Ưu đãi của tôi'), products = html.indexOf('Sản phẩm Affiliate'), referrals = html.indexOf('Danh sách giới thiệu người mới');
+  expect(products).toBeGreaterThan(offers); expect(products).toBeLessThan(referrals);
+  state.actions['Sản phẩm Affiliate'](); expect(state.push).toHaveBeenCalledWith('/affiliate-products');
+});

@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { Plus, Package, Star } from 'lucide-react-native';
+import { Plus, Package, Share2, Star } from 'lucide-react-native';
 import { colors, money } from '../../theme';
-import { affiliatePercent, affiliatePrice, type AffiliateProduct } from './affiliate-catalog';
+import { affiliatePrice, type AffiliateProduct } from './affiliate-catalog';
 
-export function AffiliateProductCard({ item, width, imageWidth, busy, disabled, onOpen, onGetLink }: { item: AffiliateProduct; width: number; imageWidth?: number; busy?: boolean; disabled?: boolean; onOpen: () => void; onGetLink: () => void }) {
+export function AffiliateProductCard({ item, width, action = 'add', busy, disabled, onOpen, onGetLink }: { item: AffiliateProduct; width: number; action?: 'add' | 'share'; busy?: boolean; disabled?: boolean; onOpen: () => void; onGetLink: () => void }) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const price = affiliatePrice(item);
+  const sharing = action === 'share';
+  const unavailable = !!disabled || !!busy || (sharing ? item.affiliateStatus !== 'ACTIVE' : !!item.isAdded);
   return <View style={{ width, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 10, gap: 10 }}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Xem sản phẩm: ${item.name}`} onPress={onOpen} style={{ width: '100%', ...(imageWidth === undefined ? { aspectRatio: 1.1 } : { height: imageWidth / 1.1 }), marginBottom: -4, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      {item.imageUrl && failedImage !== item.imageUrl ? <Image source={{ uri: item.imageUrl }} accessibilityLabel={item.name} contentFit="contain" onError={() => setFailedImage(item.imageUrl)} style={imageWidth === undefined ? { width: '100%', height: '100%' } : { width: imageWidth, height: imageWidth / 1.1 }} /> : <Package size={32} color={colors.muted} />}
+    <Pressable accessibilityRole="button" accessibilityLabel={`Xem sản phẩm: ${item.name}`} onPress={onOpen} style={{ width: '100%', aspectRatio: 1.1, alignItems: 'center', justifyContent: 'center' }}>
+      {item.imageUrl && failedImage !== item.imageUrl ? <Image source={{ uri: item.imageUrl }} accessibilityLabel={item.name} contentFit="contain" onError={() => setFailedImage(item.imageUrl)} style={{ width: '100%', height: '100%' }} /> : <Package size={32} color={colors.muted} />}
       {price.discount > 0 && <View style={{ position: 'absolute', left: 0, top: 0, borderRadius: 9, backgroundColor: colors.primary, paddingHorizontal: 7, paddingVertical: 3 }}><Text style={{ color: 'white', fontSize: 10, fontWeight: '700' }}>-{price.discount}%</Text></View>}
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={`Chi tiết: ${item.name}`} onPress={onOpen}><Text numberOfLines={2} style={{ minHeight: 36, fontSize: 12, lineHeight: 18, color: colors.text, fontWeight: '600' }}>{item.name}</Text></Pressable>
@@ -22,6 +24,6 @@ export function AffiliateProductCard({ item, width, imageWidth, busy, disabled, 
         {price.original !== null && <Text style={{ fontSize: width < 190 ? 9 : 10, color: colors.muted, textDecorationLine: 'line-through' }}>{money(price.original)}</Text>}
       </View>
     </View>
-    <Text style={{ color: colors.muted, fontSize: 11 }}>Shop {affiliatePercent(item.shopCommissionRate ?? 0)}{(item.platformCommissionRate ?? 0) > 0 ? ` + Sàn ${affiliatePercent(item.platformCommissionRate!)}` : String.fromCharCode(32)} · Tổng {affiliatePercent(item.commissionRate)}</Text><Text style={{ color: colors.muted, fontSize: 10 }}>Hoa hồng ước tính, theo điều kiện đơn hợp lệ.</Text><Pressable accessibilityRole="button" accessibilityLabel={`Thêm sản phẩm: ${item.name}`} accessibilityHint="Lưu vào danh sách sản phẩm Affiliate cá nhân" accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }} disabled={disabled || busy || item.isAdded} onPress={onGetLink} hitSlop={{ top: 6, bottom: 6 }} style={({ pressed }) => ({ minHeight: 30, borderWidth: 1, borderColor: colors.primary, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, opacity: disabled || busy ? 0.5 : pressed ? 0.65 : 1 })}>{busy ? <ActivityIndicator size="small" color={colors.primary} /> : <Plus size={14} color={colors.primary} />}<Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700' }}>{busy ? 'Đang thêm...' : item.isAdded ? 'Đã thêm' : 'Thêm'}</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${sharing ? 'Chia sẻ sản phẩm' : 'Thêm sản phẩm'}: ${item.name}`} accessibilityHint={sharing ? 'Tạo liên kết Affiliate để chia sẻ sản phẩm' : 'Lưu vào danh sách sản phẩm Affiliate cá nhân'} accessibilityState={{ disabled: unavailable, busy: !!busy }} disabled={unavailable} onPress={onGetLink} hitSlop={{ top: 6, bottom: 6 }} style={({ pressed }) => ({ minHeight: 24, alignSelf: 'stretch', paddingHorizontal: 14, backgroundColor: colors.primary, borderRadius: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, opacity: unavailable ? 0.5 : pressed ? 0.65 : 1 })}>{busy ? <ActivityIndicator size="small" color="white" /> : sharing ? <Share2 size={13} color="white" /> : <Plus size={13} color="white" />}<Text style={{ color: 'white', fontSize: 11, fontWeight: '700' }}>{busy ? sharing ? 'Đang tạo link...' : 'Đang thêm...' : sharing ? 'Chia sẻ' : item.isAdded ? 'Đã thêm' : 'Thêm'}</Text></Pressable>
   </View>;
 }

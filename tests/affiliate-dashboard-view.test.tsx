@@ -21,8 +21,9 @@ it('shows available and pending money independently of referral data', () => {
   const missing = renderToStaticMarkup(<AffiliateWalletCard wide={false} onLedger={ledger} onWithdraw={withdraw} />);
   expect(missing).toContain('—'); expect(missing).not.toContain('570.000 VNĐ');
 });
-it('opens personal products and Affiliate orders without referral navigation', () => {
+it('opens Affiliate products without exposing the removed orders page', () => {
   const navigate = vi.fn(); const html = renderToStaticMarkup(<AffiliateDashboardLinks width={393} onNavigate={navigate} />);
   expect(html).not.toContain('Bảng xếp hạng'); expect(html).not.toContain('người được giới thiệu');
-  for (const [label, route] of [['Sản phẩm của tôi', '/affiliate-products'], ['Đơn hàng Affiliate', '/affiliate-orders']]) { state.actions[label](); expect(navigate).toHaveBeenLastCalledWith(route); }
+  expect(html).not.toContain('Đơn hàng Affiliate');
+  state.actions['Sản phẩm Affiliate'](); expect(navigate).toHaveBeenLastCalledWith('/affiliate-products');
 });

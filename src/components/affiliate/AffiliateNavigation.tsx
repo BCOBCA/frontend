@@ -1,4 +1,0 @@
-import { Pressable, ScrollView, Text } from 'react-native';
-import { router } from 'expo-router';
-import { colors } from '../../theme';
-export function AffiliateNavigation({ active }: { active: string }) { return <ScrollView horizontal contentContainerStyle={{ gap: 8, paddingVertical: 8 }} showsHorizontalScrollIndicator={false}>{[['Khám phá sản phẩm', '/info/collaboration'], ['Sản phẩm của tôi', '/affiliate-products'], ['Đơn hàng Affiliate', '/affiliate-orders'], ['Thu nhập', '/affiliate']].map(([label, href]) => <Pressable key={href} accessibilityRole="link" accessibilityState={{ selected: href === active }} onPress={() => router.push(href)} style={{ backgroundColor: active === href ? colors.primary : colors.surface, borderRadius: 8, borderWidth: 1, borderColor: colors.border, minHeight: 44, padding: 12 }}><Text style={{ color: active === href ? 'white' : colors.text, fontWeight: '600', fontSize: 13 }}>{label}</Text></Pressable>)}</ScrollView>; }

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, History, Package, ReceiptText } from 'lucide-react-native';
+import { ChevronRight, History, Package } from 'lucide-react-native';
 import { colors, money } from '../../theme';
 import type { Affiliate } from '../../types/api';
 import { gridItemWidth } from '../common/grid-layout';
 import { AffiliateWalletArt, AffiliatePlaneArt } from './AffiliateDashboardArt';
 
-export type AffiliateDestination = '/affiliate-products' | '/affiliate-orders' | '/wallet-transactions';
+export type AffiliateDestination = '/affiliate-products' | '/wallet-transactions';
 export const dashboardPanel = { backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: '#ECEBF4', boxShadow: '0 2px 8px #3133540A' } as const;
 
 export function AffiliateWalletCard({ wallet, wide, onLedger, onWithdraw }: { wallet?: Affiliate; wide: boolean; onLedger: () => void; onWithdraw: () => void }) {
@@ -32,8 +32,7 @@ export function AffiliateWalletCard({ wallet, wide, onLedger, onWithdraw }: { wa
 }
 
 const destinations = [
-  { title: 'Sản phẩm của tôi', caption: 'Quản lý và chia sẻ sản phẩm cộng tác', Icon: Package, route: '/affiliate-products' },
-  { title: 'Đơn hàng Affiliate', caption: 'Theo dõi đơn hàng và hoa hồng từng sản phẩm', Icon: ReceiptText, route: '/affiliate-orders' },
+  { title: 'Sản phẩm Affiliate', caption: 'Quản lý và chia sẻ sản phẩm cộng tác', Icon: Package, route: '/affiliate-products' },
 ] as const;
 
 export function AffiliateDashboardLinks({ width, onNavigate }: { width: number; onNavigate: (route: AffiliateDestination) => void }) {
