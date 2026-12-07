@@ -49,7 +49,7 @@ it('explains funding, attribution, refunds, withdrawals and complaints in full',
 });
 it('explains monthly Top50, yearly reset, year-end awards and voucher handling in full', () => {
   const html = renderToStaticMarkup(<ProgramPolicyScreen referral />);
-  for (const text of ['Quan hệ giới thiệu:', 'Không yêu cầu giá trị đơn tối thiểu:', 'Lượt đang chờ qua tháng:', 'Thưởng hạng:', 'Thưởng Top:', 'Cùng một mẫu voucher:', 'Cấp thưởng chưa thành công:', 'Voucher đã sử dụng:', 'Thông tin cần cung cấp:']) expect(html).toContain(text);
+  for (const text of ['Quan hệ giới thiệu:', 'Giá trị đơn theo chính sách áp dụng:', 'Chỉ yêu cầu giá trị đơn tối thiểu nếu chính sách kỳ có cấu hình mức này.', 'Lượt đang chờ qua tháng:', 'Thưởng hạng:', 'Thưởng Top:', 'Cùng một mẫu voucher:', 'Cấp thưởng chưa thành công:', 'Voucher đã sử dụng:', 'Thông tin cần cung cấp:']) expect(html).toContain(text);
   expect(html).not.toContain('Giá trị đơn tối thiểu để xét hạng năm:');
   expect(html).not.toContain('Điều kiện tham gia Top tháng:');
   expect(html).toContain('7 ngày');
