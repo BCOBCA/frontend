@@ -17,7 +17,8 @@ export default function AuthScreen({ register = false }: { register?: boolean })
   const [error, setError] = useState<unknown>(null);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { ref: referral, productId, service, aff, registered } = useLocalSearchParams<{ ref?: string; productId?: string; service?: string; aff?: string; registered?: string }>();
+  const { ref: referral, productId, service, aff, registered, chat, storeId, conversationId } = useLocalSearchParams<{ ref?: string; productId?: string; service?: string; aff?: string; registered?: string; chat?: string; storeId?: string; conversationId?: string }>();
+  const chatParams = chat === '1' ? { chat, ...(typeof storeId === 'string' ? { storeId } : {}), ...(typeof conversationId === 'string' ? { conversationId } : {}) } : {};
   const schema = createAuthSchema(register);
   const { control, handleSubmit, setFocus, setValue, reset, formState: { errors, isSubmitting } } = useForm<AuthFormValues>({ resolver: zodResolver(schema), defaultValues: { identifier: '', password: '', fullName: '', confirmPassword: '', referralCode: typeof referral === 'string' ? referral.trim().toUpperCase() : '' } });
   useEffect(() => { if (register && typeof referral === 'string') setValue('referralCode', referral.trim().toUpperCase()); }, [referral, register, setValue]);
@@ -27,11 +28,12 @@ export default function AuthScreen({ register = false }: { register?: boolean })
       if (register) {
         await useAuth.getState().register(registrationRequest(values));
         reset();
-        router.replace({ pathname: '/login', params: { registered: '1', ...(typeof referral === 'string' ? { ref: referral } : {}), ...(typeof productId === 'string' ? { productId } : {}), ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}) } });
+        router.replace({ pathname: '/login', params: { ...chatParams, registered: '1', ...(typeof referral === 'string' ? { ref: referral } : {}), ...(typeof productId === 'string' ? { productId } : {}), ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}) } });
         return;
       }
       await useAuth.getState().login({ identifier: values.identifier, password: values.password, deviceName: 'BCOBCA App' });
-      if (typeof productId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId)) router.replace({ pathname: '/product/[id]', params: { id: productId, ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}), ...(typeof referral === 'string' ? { ref: referral } : {}) } });
+      if (chat === '1') router.replace({ pathname: '/messages', params: { ...(typeof storeId === 'string' ? { storeId } : {}), ...(typeof conversationId === 'string' ? { conversationId } : {}), ...(typeof productId === 'string' ? { productId } : {}) } });
+      else if (typeof productId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId)) router.replace({ pathname: '/product/[id]', params: { id: productId, ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}), ...(typeof referral === 'string' ? { ref: referral } : {}) } });
       else router.replace('/member');
     } catch (err) { setError(err); }
   });
@@ -77,7 +79,7 @@ export default function AuthScreen({ register = false }: { register?: boolean })
           </Pressable>
           <View style={styles.footer}>
             <Text style={styles.footerText}>{register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}</Text>
-            <Link href={{ pathname: register ? '/login' : '/register', params: { ...(typeof referral === 'string' ? { ref: referral } : {}), ...(typeof productId === 'string' ? { productId } : {}), ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}) } }} replace asChild><Pressable accessibilityRole="link" style={styles.footerLink}><Text style={[styles.link, styles.strong]}>{register ? 'Đăng nhập' : 'Đăng ký ngay'}</Text></Pressable></Link>
+            <Link href={{ pathname: register ? '/login' : '/register', params: { ...chatParams, ...(typeof referral === 'string' ? { ref: referral } : {}), ...(typeof productId === 'string' ? { productId } : {}), ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}) } }} replace asChild><Pressable accessibilityRole="link" style={styles.footerLink}><Text style={[styles.link, styles.strong]}>{register ? 'Đăng nhập' : 'Đăng ký ngay'}</Text></Pressable></Link>
           </View>
         </View>
       </ScrollView>

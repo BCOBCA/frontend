@@ -19,7 +19,7 @@ export function ProductDetailSidebar({ product, brand, width, children }: { prod
   const openRelated = () => product.sellers?.[0] && product.storeId ? router.push({ pathname: '/dai-ly/[slug]', params: { slug: product.sellers[0].slug, tab: 'products' } }) : openBrand();
   const items = related.data?.items.filter(item => item.id !== product.id).slice(0, 3) ?? [];
   return <View style={{ width, gap: 16 }}>
-    {!product.isService && (product.sellers?.length ? product.sellers.map(seller => <ProductSellerCard key={seller.id} seller={seller} />) : <View style={detailPanel}><Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>Cửa hàng bán sản phẩm</Text><Text style={{ color: colors.muted, fontSize: 12 }}>Chưa có thông tin cửa hàng bán sản phẩm này.</Text></View>)}
+    {!product.isService && (product.sellers?.length ? product.sellers.map(seller => <ProductSellerCard key={seller.id} seller={seller} productId={product.id} />) : <View style={detailPanel}><Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>Cửa hàng bán sản phẩm</Text><Text style={{ color: colors.muted, fontSize: 12 }}>Chưa có thông tin cửa hàng bán sản phẩm này.</Text></View>)}
     {product.isService && <View style={detailPanel}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#F6F7FA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{brand?.logoUrl ? <Image source={{ uri: brand.logoUrl }} contentFit="contain" style={{ width: 40, height: 40 }} /> : <Package size={22} color={colors.muted} />}</View>

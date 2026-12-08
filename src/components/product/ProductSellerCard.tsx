@@ -10,7 +10,7 @@ import { colors } from '../../theme';
 import { DealerImage, FollowButton, VerifiedBadge } from '../dealers/DealerCard';
 import { Status } from '../common/ui';
 
-export function ProductSellerCard({ seller }: { seller: ProductSeller }) {
+export function ProductSellerCard({ seller, productId }: { seller: ProductSeller; productId?: string }) {
   const userId = useAuth(state => state.user?.id);
   const detail = useQuery({ queryKey: ['dealer', seller.slug, userId], queryFn: () => getDealer(seller.slug) });
   const products = useQuery({ queryKey: ['dealer-products', seller.id, 'seller-count'], queryFn: () => request<Page<{ id: string }>>('GET', `/dealers/${seller.id}/products?pageSize=1`) });
@@ -35,6 +35,7 @@ export function ProductSellerCard({ seller }: { seller: ProductSeller }) {
       <Pressable accessibilityRole="button" accessibilityLabel={`Xem gian hàng ${name}`} hitSlop={6} onPress={() => router.push({ pathname: '/dai-ly/[slug]', params: { slug: seller.slug, tab: 'products' } })} style={({ pressed }) => ({ flex: 1.15, minHeight: 32, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 })}><Text style={{ color: colors.primary, fontSize: 11, fontWeight: '600' }}>Xem gian hàng</Text></Pressable>
       <View style={{ flex: 1 }}>{dealer ? <FollowButton dealer={dealer} solid /> : <View accessibilityState={{ disabled: true }} style={{ minHeight: 32, borderRadius: 6, backgroundColor: colors.primary, opacity: 0.5, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '600' }}>Theo dõi</Text></View>}</View>
     </View>
+    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/messages', params: { storeId: seller.id, ...(productId ? { productId } : {}) } })} style={{ borderRadius: 8, backgroundColor: colors.primary, alignItems: 'center', padding: 10 }}><Text style={{ color: '#fff', fontWeight: '600', fontSize: 12 }}>Chat với shop</Text></Pressable>
     <Status error={detail.error || products.error} retry={() => { void detail.refetch(); void products.refetch(); }} />
   </View>;
 }

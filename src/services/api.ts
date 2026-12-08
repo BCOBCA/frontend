@@ -142,8 +142,10 @@ client.interceptors.response.use(response => {
   }
   return Promise.reject(error);
 });
-export async function request<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown, headers?: Record<string, string>): Promise<T> {
-  const result = await client.request<Envelope<T>>({ method, url: path, data, headers });
+export async function request<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, data?: unknown, headers?: Record<string, string>, options?: { timeoutMs?: number }): Promise<T> {
+  const timeout = options?.timeoutMs ?? 15000;
+  if (!Number.isInteger(timeout) || timeout < 1000 || timeout > 120000) throw new Error('Thời gian chờ không hợp lệ');
+  const result = await client.request<Envelope<T>>({ method, url: path, data, headers, timeout });
   return result.data.data;
 }
 export async function signOut() {

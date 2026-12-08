@@ -19,11 +19,12 @@ function RouteFloatingActions({ pathname }: { pathname: string }) {
   const insets = useSafeAreaInsets();
   const [panel, setPanel] = useState<'support' | 'share' | null>(null);
   const [message, setMessage] = useState('');
-  if (/^\/(login|register|forgot-password|reset-password|verify-email)(\/|$)/.test(pathname)) return null;
+  if (/^\/(messages|login|register|forgot-password|reset-password|verify-email)(\/|$)/.test(pathname)) return null;
   const bottom = (width < DESKTOP_HEADER_WIDTH ? 104 : 24) + insets.bottom;
   const select = (action: SupportAction) => {
-    if (action === 'hotline' || action === 'chat' || action === 'contact') {
-      setMessage(action === 'hotline' ? 'Thông tin tổng đài sẽ được cập nhật.' : action === 'chat' ? 'Chat với shop sẽ sớm được cập nhật.' : 'Chức năng liên hệ lại sẽ sớm được cập nhật.');
+    if (action === 'chat') { setPanel(null); router.push('/messages'); return; }
+    if (action === 'hotline') {
+      setMessage(action === 'hotline' ? 'Thông tin tổng đài sẽ được cập nhật.' : 'Chat với shop sẽ sớm được cập nhật.');
       return;
     }
     setPanel(null);

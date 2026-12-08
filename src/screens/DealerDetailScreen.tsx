@@ -1,4 +1,4 @@
-import { Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Link, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Mail, MapPin, Package, Phone, Star, Users } from 'lucide-react-native';
@@ -39,10 +39,17 @@ export default function DealerDetailScreen() {
       <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: 'white' }}>
         <View style={{ height: width < 700 ? 160 : 260 }}><DealerImage uri={dealer.coverUrl} /></View>
         <View style={{ padding: 20, paddingTop: 0, gap: 14 }}>
-          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <View style={{ width: 80, height: 80, borderRadius: 18, overflow: 'hidden', borderWidth: 4, borderColor: 'white', marginTop: -22 }}><DealerImage uri={dealer.logoUrl} logo /></View>
-            <View style={{ flex: 1, minWidth: 160, gap: 7, paddingTop: 10 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Text accessibilityRole="header" style={{ fontSize: 23, fontWeight: '800', color: colors.text, flexShrink: 1 }}>{dealer.name}</Text>{dealer.isVerified && <VerifiedBadge />}</View>
+          <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-start' }}>
+            <View style={{ width: width < 700 ? 64 : 80, height: width < 700 ? 64 : 80, borderRadius: 18, overflow: 'hidden', borderWidth: 4, borderColor: 'white', marginTop: -22 }}><DealerImage uri={dealer.logoUrl} logo /></View>
+            <View style={{ flex: 1, minWidth: 0, gap: 10, paddingTop: 10, flexDirection: width < 700 ? 'column' : 'row', alignItems: width < 700 ? 'flex-start' : 'center', justifyContent: 'space-between' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1, minWidth: 0 }}><Text accessibilityRole="header" style={{ fontSize: 23, fontWeight: '800', color: colors.text, flexShrink: 1 }}>{dealer.name}</Text>{dealer.isVerified && <VerifiedBadge />}</View>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, flexShrink: 0 }}>
+              <FollowButton dealer={dealer} />
+              <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/messages', params: { storeId: dealer.id } })} style={({ pressed }) => ({ minHeight: 28, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>Chat với shop</Text></Pressable>
+              </View>
+            </View>
+          </View>
+          <View style={{ gap: 7, paddingLeft: width >= 700 ? 16 : 0 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 8, alignItems: 'center' }}>
                 <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><Users size={15} color={colors.muted} /><Text style={{ color: colors.muted, fontSize: 13 }}>{dealer.followerCount.toLocaleString('vi-VN')} người theo dõi</Text></View>
                 <View style={{ flexDirection: 'row', gap: 20, alignItems: 'center', flexShrink: 0 }}>
@@ -51,8 +58,6 @@ export default function DealerDetailScreen() {
                 </View>
               </View>
               <Text style={{ fontSize: 14, color: colors.text, lineHeight: 23, marginTop: 7 }}>{dealer.description || 'Đại lý chưa cập nhật phần giới thiệu.'}</Text>
-            </View>
-            <View style={{ paddingTop: 10 }}><FollowButton dealer={dealer} /></View>
           </View>
         </View>
         <DealerDetailTabs value={activeTab.id} onChange={value => router.setParams({ tab: value })} />

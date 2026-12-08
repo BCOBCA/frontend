@@ -18,10 +18,11 @@ vi.mock('react-native-svg', () => ({ SvgXml: () => <svg /> }));
 vi.mock('@bwip-js/generic', () => ({ toSVG: state.encode }));
 beforeEach(() => { state.actions = {}; state.disabled = {}; vi.clearAllMocks(); });
 
-it('renders all six support actions and delegates the selected destination', () => {
+it('renders five support actions without callback and delegates the selected destination', () => {
   const select = vi.fn();
   const html = renderToStaticMarkup(<SupportPopover bottom={120} onClose={vi.fn()} onSelect={select} />);
-  for (const label of ['Tổng đài', 'Chat với shop', 'Liên hệ lại', 'Sản phẩm yêu thích', 'Phản hồi và hỗ trợ', 'Về chúng tôi']) expect(html).toContain(label);
+  for (const label of ['Tổng đài', 'Chat với shop', 'Sản phẩm yêu thích', 'Phản hồi và hỗ trợ', 'Về chúng tôi']) expect(html).toContain(label);
+  expect(html).not.toContain('Liên hệ lại');
   state.actions['Sản phẩm yêu thích'](); expect(select).toHaveBeenCalledWith('favorites');
   state.actions['Phản hồi và hỗ trợ'](); expect(select).toHaveBeenCalledWith('feedback');
 });

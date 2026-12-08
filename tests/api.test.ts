@@ -18,6 +18,19 @@ beforeEach(() => { vi.unstubAllGlobals(); vi.resetModules(); state.clients.lengt
 afterEach(() => { vi.useRealTimers(); });
 
 describe('API session recovery', () => {
+  it('allows a longer upload timeout without changing normal requests', async () => {
+    const api = await import('../src/services/api');
+    await api.acceptSession(authReply.data);
+    const client = new MockAdapter(state.clients[1]);
+    client.onPost('/chat/conversations/thread/uploads').reply(200, { success: true, data: { token: 'upload' } });
+    client.onGet('/chat/conversations').reply(200, { success: true, data: { items: [] } });
+    await api.request('POST', '/chat/conversations/thread/uploads', new FormData(), undefined, { timeoutMs: 120000 });
+    await api.request('GET', '/chat/conversations');
+    expect(client.history.post[0].timeout).toBe(120000);
+    expect(client.history.get[0].timeout).toBe(15000);
+    await expect(api.request('GET', '/chat/conversations', undefined, undefined, { timeoutMs: 120001 })).rejects.toThrow();
+    expect(client.history.get).toHaveLength(1);
+  });
   it.each(['Customer', 'Seller', 'Admin', 'SuperAdmin'])('accepts single-role %s profiles and replaces permissions on refresh', async role => {
     const api = await import('../src/services/api');
     const changed = vi.fn(); api.onSessionProfileChanged(changed);

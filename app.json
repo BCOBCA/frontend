@@ -29,7 +29,7 @@
       "expo-router",
       "expo-image",
       "expo-secure-store",
-      ["expo-image-picker", { "photosPermission": "Cho phép chọn ảnh đại diện và ảnh bìa từ thư viện ảnh.", "cameraPermission": false, "microphonePermission": false }]
+      ["expo-image-picker", { "photosPermission": "Cho phép chọn ảnh đại diện, ảnh bìa và ảnh/video gửi tin nhắn từ thư viện.", "cameraPermission": false, "microphonePermission": false }]
     ],
     "scheme": "bcobca"
   }
