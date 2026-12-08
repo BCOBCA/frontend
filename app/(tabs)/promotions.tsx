@@ -30,6 +30,7 @@ export default function Promotions() {
   const [offerGridWidth, setOfferGridWidth] = useState(0);
   const compactCategories = width < 600;
   const [category, setCategory] = useState<OfferCategory>('all');
+  const voucherPageSize = category === 'all' ? 12 : 50;
   const [selected, setSelected] = useState<{ voucher: Voucher; redeem: boolean } | null>(null);
   const [message, setMessage] = useState('');
   const [showCheckInToast, setShowCheckInToast] = useState(false);
@@ -37,9 +38,12 @@ export default function Promotions() {
   const [pendingVoucherIds, setPendingVoucherIds] = useState<Set<string>>(() => new Set());
   const member = useQuery({ queryKey: ['membership', user?.id], queryFn: () => request<Membership>('GET', '/membership'), enabled: !!user });
   const program = useQuery({ queryKey: ['check-in-program'], queryFn: () => request<{ rewardPoints: number; isActive: boolean }>('GET', '/membership/check-in-program') });
-  const vouchers = useInfiniteQuery({ queryKey: ['vouchers', user?.id ?? 'guest'], initialPageParam: 1,
-    queryFn: ({ pageParam }) => request<Page<Voucher>>('GET', `/vouchers?page=${pageParam}&pageSize=50&status=UNCLAIMED`),
-    getNextPageParam: last => last.page < last.totalPages ? last.page + 1 : undefined });
+  const vouchers = useInfiniteQuery({ queryKey: ['vouchers', user?.id ?? 'guest', 'platform', voucherPageSize], initialPageParam: 1,
+    queryFn: ({ pageParam }) => request<Page<Voucher>>('GET', `/vouchers?page=${pageParam}&pageSize=${voucherPageSize}&status=UNCLAIMED&scope=PLATFORM`),
+    getNextPageParam: last => category !== 'all' && last.page < last.totalPages ? last.page + 1 : undefined });
+  const loadNext = useCallback(() => {
+    if (category !== 'all' && vouchers.hasNextPage && !vouchers.isFetching && !vouchers.error) void vouchers.fetchNextPage({ cancelRefetch: false });
+  }, [category, vouchers]);
   const checkIn = useMutation({ mutationKey: ['check-in', user?.id], mutationFn: () => request<{ rewardPoints: number; streakDays: number }>('POST', '/membership/check-ins'), onSuccess: () => { setShowCheckInToast(true); void queryClient.invalidateQueries({ queryKey: ['membership'] }); void queryClient.invalidateQueries({ queryKey: ['points'] }); } });
   const claim = useMutation({ mutationFn: (voucher: Voucher) => request('POST', `/vouchers/${voucher.id}/claim`),
     onMutate: voucher => { setPendingVoucherIds(current => new Set(current).add(voucher.id)); },
@@ -67,7 +71,7 @@ export default function Promotions() {
   const cards = (items: Voucher[]) => <View onLayout={event => setOfferGridWidth(event.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{items.map(voucher => <OfferCard key={voucher.id} voucher={voucher} width={cardWidth}
     restriction={user && !voucher.claimed ? member.isLoading ? 'Đang tải điểm...' : member.error ? 'Chưa tải được điểm' : offerRestriction(voucher, member.data) : undefined}
     busy={pendingVoucherIds.has(voucher.id)} onClaim={() => receive(voucher)} onDetails={() => { claim.reset(); setSelected({ voucher, redeem: false }); }} />)}</View>;
-  return <PageView title="Ưu đãi" overlay={showCheckInToast && <TopToast message="Bạn đã điểm danh hôm nay" onDismiss={dismissCheckInToast} />}>
+  return <PageView title="Ưu đãi" onEndReached={loadNext} overlay={showCheckInToast && <TopToast message="Bạn đã điểm danh hôm nay" onDismiss={dismissCheckInToast} />}>
     <CheckInPanel rewards={Array.from({ length: 7 }, () => program.data?.rewardPoints ?? null)}
       streakDays={user ? member.data?.checkInStreakDays ?? 0 : 0}
       checkedInToday={!!user && !!member.data?.checkedInToday} pending={!!user && checkIn.isPending}
@@ -93,7 +97,6 @@ export default function Promotions() {
         </View>
         {cards(free)}
         {!vouchers.isLoading && !vouchers.error && free.length === 0 && <Empty text="Chưa có voucher trong mục này." />}
-        {category === 'levels' && <Button title="Xem các level và ưu đãi thành viên" outline onPress={() => router.push('/membership-levels')} />}
       </View>}
       {(category === 'all' || category === 'points' || rewards.length > 0) && <View style={{ gap: 14 }}>
         <View style={s.between}><View style={[s.row, { flex: 1, minWidth: 0, gap: 7 }]}><Gift color="#B57700" size={23} /><Text accessibilityRole="header" style={[s.title, { flexShrink: 1 }]}>Đổi điểm nhận ưu đãi</Text></View>
@@ -103,7 +106,7 @@ export default function Promotions() {
         {cards(rewards)}
         {!vouchers.isLoading && !vouchers.error && rewards.length === 0 && <Empty text="Chưa có ưu đãi đổi điểm trong mục này." />}
       </View>}
-      {vouchers.hasNextPage && <Button title={vouchers.isFetchingNextPage ? 'Đang tải...' : 'Tải thêm ưu đãi'} disabled={vouchers.isFetchingNextPage} outline onPress={() => void vouchers.fetchNextPage()} />}
+      {category !== 'all' && <Status loading={vouchers.isFetchingNextPage} />}
     </View>
     {selected && <OfferDetails item={selected.voucher} onClose={() => setSelected(null)} busy={selectedBusy} heading={selected.redeem ? 'Xác nhận đổi ưu đãi' : undefined} footer={<>
           {selected.redeem && <Button title={selectedBusy ? 'Đang đổi...' : 'Xác nhận đổi điểm'} disabled={selectedBusy || !user || !member.data || !!offerRestriction(selected.voucher, member.data)} onPress={() => { if (selected && !selectedBusy) claim.mutate(selected.voucher); }} />}

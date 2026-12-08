@@ -25,7 +25,13 @@ export function Button({ title, onPress, disabled, outline, black }: { title: st
     <Text style={{ color: outline ? colors.primary : colors.surface, fontSize: 14, lineHeight: 20, fontWeight: '600' }}>{title}</Text>
   </Pressable>;
 }
-export function Page({ children, title, back, search, searchPlaceholder, onSearch, onSubmitSearch, header = true, bodyStyle, overlay, footerTab, footer }: PropsWithChildren<{ title?: string; back?: boolean; search?: string; searchPlaceholder?: string; onSearch?: (value: string) => void; onSubmitSearch?: (value: string) => void; header?: boolean; bodyStyle?: ViewStyle; overlay?: ReactNode; footer?: ReactNode; footerTab?: (typeof primaryTabs)[number]['name'] }>) {
+export function Page({ children, title, back, search, searchPlaceholder, onSearch, onSubmitSearch, header = true, bodyStyle, overlay, footerTab, footer, onEndReached }: PropsWithChildren<{ onEndReached?: () => void; title?: string; back?: boolean; search?: string; searchPlaceholder?: string; onSearch?: (value: string) => void; onSubmitSearch?: (value: string) => void; header?: boolean; bodyStyle?: ViewStyle; overlay?: ReactNode; footer?: ReactNode; footerTab?: (typeof primaryTabs)[number]['name'] }>) {
+  const scrollMetrics = useRef({ y: 0, height: 0, content: 0 });
+  const checkEnd = useCallback(() => {
+    const { y, height, content } = scrollMetrics.current;
+    if (height > 0 && content > 0 && content - y - height <= 240) onEndReached?.();
+  }, [onEndReached]);
+  useEffect(() => { checkEnd(); }, [checkEnd]);
   const insets = useSafeAreaInsets();
   const segments = useSegments();
   const { width } = useWindowDimensions();
@@ -33,7 +39,11 @@ export function Page({ children, title, back, search, searchPlaceholder, onSearc
   const showHeader = header || segments.includes('(tabs)');
   return <SafeAreaView style={[s.page, { backgroundColor: showHeader ? colors.primary : colors.background }]} edges={['top', 'left', 'right']}>
     {showHeader && <Header title={title ?? 'Báo chí Online BCA'} back={back} search={search} searchPlaceholder={searchPlaceholder} onSearch={onSearch} onSubmitSearch={onSubmitSearch} />}
-    <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1, backgroundColor: colors.background }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingBottom: segments.includes('(tabs)') || showFooter ? 0 : insets.bottom }}>
+    <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={120}
+      onScroll={onEndReached ? event => { scrollMetrics.current.y = event.nativeEvent.contentOffset.y; checkEnd(); } : undefined}
+      onLayout={onEndReached ? event => { scrollMetrics.current.height = event.nativeEvent.layout.height; checkEnd(); } : undefined}
+      onContentSizeChange={onEndReached ? (_width, height) => { scrollMetrics.current.content = height; checkEnd(); } : undefined}
+      style={{ flex: 1, backgroundColor: colors.background }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingBottom: segments.includes('(tabs)') || showFooter ? 0 : insets.bottom }}>
       <View style={[s.container, bodyStyle]}>{children}</View>
     </ScrollView>
     {footer && <View style={{ backgroundColor: colors.surface, paddingBottom: insets.bottom }}>{footer}</View>}
