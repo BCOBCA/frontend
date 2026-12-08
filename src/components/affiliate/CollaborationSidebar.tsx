@@ -21,7 +21,7 @@ export function AffiliateIncomeCard({ wallet, error, onRetry, onManage, signedIn
 const questions = [
   { question: 'Hoa hồng được tính như thế nào?', answer: 'Shop thiết lập hoa hồng lớn hơn 0% và tối đa 15%; sàn có thể tài trợ thêm tối đa 10%. Số tiền trên card là ước tính theo giá đang hiển thị; giảm giá shop chịu và điều kiện đơn hàng hợp lệ có thể làm thay đổi số tiền thực tế.' },
   { question: 'Khi nào tôi nhận được hoa hồng?', answer: 'Đơn hoàn thành, đã thanh toán và đủ điều kiện được ghi nhận hoa hồng chờ duyệt. Bạn có thể theo dõi việc duyệt và số dư khả dụng trong Quản lý cộng tác.' },
-  { question: 'Làm sao để rút hoa hồng?', answer: 'Vào Quản lý cộng tác → Yêu cầu rút tiền. Số tiền rút phụ thuộc số dư khả dụng và chính sách hiện hành; hoa hồng chờ duyệt chưa thể rút.' },
+  { question: 'Làm sao để rút hoa hồng?', answer: 'Chuyển hoa hồng khả dụng về ví người dùng, sau đó yêu cầu rút tiền tại ví người dùng. Số tiền rút phụ thuộc số dư khả dụng và chính sách hiện hành; hoa hồng chờ duyệt chưa thể rút.' },
 ];
 export function CollaborationHelp({ onPolicy }: { onPolicy: () => void }) {
   const [open, setOpen] = useState<number | null>(null);

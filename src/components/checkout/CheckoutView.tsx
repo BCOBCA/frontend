@@ -14,6 +14,7 @@ import { colors, money } from '../../theme';
 
 export type CheckoutViewProps = {
   cart?: Cart; addresses: Address[]; addressId: string; preview?: CheckoutPreview;
+  paymentMethod?: 'COD' | 'WALLET'; walletBalance?: number; onPaymentMethod?: (value: 'COD' | 'WALLET') => void;
   note: string; automaticVouchers?: boolean; hideSubmitButton?: boolean;
   loading?: boolean; refreshing?: boolean; previewLoading?: boolean; busy?: boolean; error?: unknown; previewError?: unknown;
   onAddress: (id: string) => void; onSelectVoucher: (category: CheckoutVoucherCategory, code: string | null) => void; onAutoVouchers: () => void; onNote: (value: string) => void;
@@ -61,7 +62,7 @@ export function CheckoutView(p: CheckoutViewProps) {
   const items = p.cart?.items.filter(item => item.isSelected) ?? [];
   const selectedCodes = p.preview?.appliedVoucherCodes ?? [];
   const locked = !!p.busy || !!p.previewLoading;
-  const orderDisabled = locked || p.loading || p.refreshing || p.previewLoading || !!p.error || !!p.previewError || !p.preview || !address || !p.cart?.selectedCount || !items.length || items.some(item => !canSelectCartItem(item));
+  const orderDisabled = (p.paymentMethod === 'WALLET' && (p.walletBalance === undefined || p.walletBalance < (p.preview?.totalAmount ?? Infinity))) || locked || p.loading || p.refreshing || p.previewLoading || !!p.error || !!p.previewError || !p.preview || !address || !p.cart?.selectedCount || !items.length || items.some(item => !canSelectCartItem(item));
   return <View style={{ gap: 16 }}>
     <Status loading={p.loading} error={p.error} retry={p.onRetry} />
     <View style={[panel, { paddingHorizontal: compact ? 16 : 20, paddingVertical: 14, gap: 12 }]}>
@@ -116,8 +117,14 @@ export function CheckoutView(p: CheckoutViewProps) {
         </View>
         <View style={[panel, { paddingHorizontal: compact ? 14 : 20 }]}>
           <OptionRow title="Phương thức thanh toán" Icon={CreditCard} compact={compact}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Text style={{ flex: 1, fontSize: 13, color: colors.text }}>Thanh toán khi nhận hàng (COD)</Text><Action title={paymentOpen ? 'Thu gọn' : 'Thay đổi'} label="Thay đổi phương thức thanh toán" disabled={locked} onPress={() => setPaymentOpen(!paymentOpen)} /></View>
-            {paymentOpen && <View style={{ paddingVertical: 10, gap: 8 }}><View accessibilityRole="radio" accessibilityState={{ checked: true }} aria-checked style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><CircleCheck size={18} color="#F33055" /><Text style={{ fontSize: 13, color: colors.text }}>Thanh toán khi nhận hàng (COD)</Text></View><Text style={{ color: colors.muted, fontSize: 12 }}>Hiện chỉ hỗ trợ thanh toán khi nhận hàng.</Text></View>}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Text style={{ flex: 1, fontSize: 13, color: colors.text }}>{p.paymentMethod === 'WALLET' ? 'Ví người dùng' : 'Thanh toán khi nhận hàng (COD)'}</Text><Action title={paymentOpen ? 'Thu gọn' : 'Thay đổi'} label="Thay đổi phương thức thanh toán" disabled={locked} onPress={() => setPaymentOpen(!paymentOpen)} /></View>
+            {paymentOpen && <View style={{ paddingVertical: 10, gap: 8 }}>{(['COD', 'WALLET'] as const).map(method => {
+              const checked = (p.paymentMethod ?? 'COD') === method;
+              const insufficient = method === 'WALLET' && (p.walletBalance === undefined || p.walletBalance < (p.preview?.totalAmount ?? Infinity));
+              return <Pressable key={method} accessibilityRole="radio" accessibilityState={{ checked, disabled: locked || insufficient }} aria-checked={checked} disabled={locked || insufficient} onPress={() => p.onPaymentMethod?.(method)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, opacity: insufficient ? 0.55 : 1 }}>
+                {checked ? <CircleCheck size={18} color="#F33055" /> : <Circle size={18} color={colors.muted} />}<View style={{ flex: 1, gap: 4 }}><Text style={{ fontSize: 13, color: colors.text }}>{method === 'COD' ? 'Thanh toán khi nhận hàng (COD)' : `Ví người dùng · ${p.walletBalance === undefined ? 'Chưa tải số dư' : money(p.walletBalance)}`}</Text>{insufficient && <Text style={{ color: colors.muted, fontSize: 12 }}>Ví cần đủ số dư thanh toán toàn bộ đơn.</Text>}</View>
+              </Pressable>;
+            })}</View>}
           </OptionRow>
           <OptionRow title="Lời nhắn" Icon={MessageSquare} compact={compact}><CheckoutNoteField value={p.note} onChange={p.onNote} disabled={locked} /></OptionRow>
         </View>

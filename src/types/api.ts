@@ -43,3 +43,5 @@ export type Notification = { id: string; title: string; body: string; readAt: st
 export type Quotation = { id: string; quoteCode: string; amount: number; description: string; validUntil: string; status: string };
 
 export type CheckoutStoreOrder = { storeId: string; storeName: string; subtotal: number; discountAmount: number; shippingFee: number; shippingDiscountAmount: number; totalAmount: number; shopDiscountAmount?: number; platformDiscountAmount?: number; shopVoucherCode?: string | null; expectedDeliveryAt?: string | null };
+
+export type UserWallet = { availableBalance: number; pendingBalance: number; debtBalance: number; currency: string };

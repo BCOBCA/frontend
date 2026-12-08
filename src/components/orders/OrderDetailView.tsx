@@ -67,7 +67,7 @@ export function OrderDetailView({ order, busy, refreshing, canReturn = false, ca
   const history = [...(order.history ?? [])].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   const reviewable = order.canReview ?? (order.status === 'DELIVERED' || order.status === 'COMPLETED' || order.status === 'REFUNDED' || order.shipments.some(shipment => !!shipment.deliveredAt));
   const BannerIcon = order.status === 'CANCELLED' ? CircleX : order.status === 'REFUNDED' ? RotateCcw : CircleCheck;
-  const payment = order.paymentMethod === 'COD' || !order.paymentMethod ? 'Thanh toán khi nhận hàng (COD)' : order.paymentMethod;
+  const payment = order.paymentMethod === 'COD' || !order.paymentMethod ? 'Thanh toán khi nhận hàng (COD)' : order.paymentMethod === 'WALLET' ? 'Ví người dùng' : order.paymentMethod;
   const paymentStatus = order.paymentStatus === 'PARTIALLY_REFUNDED' ? 'Đã hoàn tiền một phần' : order.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền' : order.paymentStatus === 'PAID' ? 'Đã thanh toán' : order.paymentStatus === 'UNPAID' ? 'Chưa thanh toán' : order.paymentStatus;
   return <View style={{ gap: 12 }}>
     <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'flex-start' : 'stretch', gap: 12 }}>

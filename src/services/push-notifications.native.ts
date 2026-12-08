@@ -36,6 +36,7 @@ export function usePushNotifications(accountId?: string) {
       const data = response.notification.request.content.data;
       if (!data) return;
       if (data.targetType === 'ReferralPolicy') router.push('/info/referral');
+      if (data.targetType === 'UserWithdrawal') router.push('/user-wallet-history');
       if (data.targetType === 'Order' && typeof data.targetId === 'string' && /^[0-9a-f-]{36}$/i.test(data.targetId)) router.push({ pathname: '/order/[id]', params: { id: data.targetId } });
       if (data.targetType === 'Review' && typeof data.targetId === 'string' && /^[0-9a-f-]{36}$/i.test(data.targetId)) router.push({ pathname: '/review/[id]', params: { id: data.targetId } });
     };

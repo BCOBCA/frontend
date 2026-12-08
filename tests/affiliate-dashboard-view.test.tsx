@@ -13,12 +13,12 @@ beforeEach(() => { state.actions = {}; });
 
 it('shows available and pending money independently of referral data', () => {
   const ledger = vi.fn(), withdraw = vi.fn();
-  const html = renderToStaticMarkup(<AffiliateWalletCard wallet={wallet} wide onLedger={ledger} onWithdraw={withdraw} />);
+  const html = renderToStaticMarkup(<AffiliateWalletCard wallet={wallet} wide onLedger={ledger} onTransfer={withdraw} />);
   for (const text of ['120.000 VNĐ', '450.000 VNĐ', 'Hoa hồng chờ quyết toán']) expect(html).toContain(text);
   for (const text of ['REAL-CODE', 'Người đã giới thiệu', 'Hạng giới thiệu', '2%']) expect(html).not.toContain(text);
   state.actions['Lịch sử ví'](); expect(ledger).toHaveBeenCalledOnce();
-  state.actions['Yêu cầu rút tiền'](); expect(withdraw).toHaveBeenCalledOnce();
-  const missing = renderToStaticMarkup(<AffiliateWalletCard wide={false} onLedger={ledger} onWithdraw={withdraw} />);
+  state.actions['Chuyển về ví người dùng'](); expect(withdraw).toHaveBeenCalledOnce();
+  const missing = renderToStaticMarkup(<AffiliateWalletCard wide={false} onLedger={ledger} onTransfer={withdraw} />);
   expect(missing).toContain('—'); expect(missing).not.toContain('570.000 VNĐ');
 });
 it('opens Affiliate products without exposing the removed orders page', () => {

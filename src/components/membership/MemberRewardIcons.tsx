@@ -17,3 +17,11 @@ export function MemberPointsIcon({ size = 48 }: { size?: number }) {
     <Path d="m28 24 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8Z" fill="#FFFFFF" />
   </Svg>;
 }
+
+export function UserWalletIcon({ size = 48 }: { size?: number }) {
+  return <Svg width={size} height={size} viewBox="0 0 56 56" aria-hidden>
+    <Path d="M9 17 40 9v11H9Z" fill="#FFE477" stroke="#EB5535" strokeWidth="2" strokeLinejoin="round" />
+    <Path d="M8 17h37a4 4 0 0 1 4 4v25H12a5 5 0 0 1-5-5V21a4 4 0 0 1 1-4Z" fill="#FFD45B" stroke="#EB5535" strokeWidth="2" />
+    <Path d="M37 27h14v12H37a6 6 0 0 1 0-12Z" fill="#FFF2C0" stroke="#EB5535" strokeWidth="2" /><Circle cx="39" cy="33" r="2" fill="#EB5535" />
+  </Svg>;
+}

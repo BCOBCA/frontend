@@ -9,7 +9,7 @@ import { AffiliateWalletArt, AffiliatePlaneArt } from './AffiliateDashboardArt';
 export type AffiliateDestination = '/affiliate-products' | '/wallet-transactions';
 export const dashboardPanel = { backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: '#ECEBF4', boxShadow: '0 2px 8px #3133540A' } as const;
 
-export function AffiliateWalletCard({ wallet, wide, onLedger, onWithdraw }: { wallet?: Affiliate; wide: boolean; onLedger: () => void; onWithdraw: () => void }) {
+export function AffiliateWalletCard({ wallet, wide, onLedger, onTransfer }: { wallet?: Affiliate; wide: boolean; onLedger: () => void; onTransfer: () => void }) {
   return <View style={[dashboardPanel, { backgroundColor: '#FFF0F3', borderColor: '#FFFFFF', borderWidth: 3, padding: wide ? 18 : 14, overflow: 'hidden', minHeight: wide ? 192 : 190 }]}>
     <View pointerEvents="none" style={{ position: 'absolute', top: -35, right: -35, width: 280, height: 280, borderRadius: 140, backgroundColor: '#FFE0E8', transform: [{ scaleX: 1.5 }] }} />
     <View pointerEvents="none" style={{ position: 'absolute', right: 12, top: 9, width: 76, height: 66, opacity: 0.8 }}><AffiliatePlaneArt /></View>
@@ -23,9 +23,9 @@ export function AffiliateWalletCard({ wallet, wide, onLedger, onWithdraw }: { wa
         </View>
       </View>
     </View>
-    <Text style={[s.label,{marginTop:8}]}>Hoa hồng chờ về chưa thể rút. Sau 7 ngày từ khi giao thành công, đơn hợp lệ không còn tranh chấp hoặc hoàn trả đang xử lý được tự động cộng vào số dư khả dụng.</Text>
+    <Text style={[s.label,{marginTop:8}]}>Hoa hồng chờ về chưa thể chuyển. Sau 7 ngày từ khi giao thành công, đơn hợp lệ không còn tranh chấp hoặc hoàn trả đang xử lý được tự động cộng vào số dư khả dụng.</Text>
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 14, marginTop: 8 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Yêu cầu rút tiền" onPress={onWithdraw} hitSlop={4} style={({ pressed }) => ({ minHeight: 32, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DF8A9A', borderRadius: 7, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.65 : 1 })}><Text style={{ color: '#BF2943', fontSize: 11, fontWeight: '600' }}>Yêu cầu rút tiền</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Chuyển về ví người dùng" onPress={onTransfer} hitSlop={4} style={({ pressed }) => ({ minHeight: 32, paddingHorizontal: 10, borderWidth: 1, borderColor: '#DF8A9A', borderRadius: 7, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.65 : 1 })}><Text style={{ color: '#BF2943', fontSize: 11, fontWeight: '600' }}>Chuyển về ví người dùng</Text></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Lịch sử ví" onPress={onLedger} hitSlop={4} style={{ minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 4 }}><History size={13} color="#BF2943" /><Text style={{ color: '#BF2943', fontSize: 11, fontWeight: '600' }}>Lịch sử ví</Text></Pressable>
     </View>
   </View>;

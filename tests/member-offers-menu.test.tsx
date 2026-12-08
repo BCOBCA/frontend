@@ -1,4 +1,5 @@
 import React from 'react';
+import { existsSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import Member from '../app/(tabs)/member';
@@ -16,16 +17,27 @@ vi.mock('../src/theme', () => ({ colors: {}, styles: {}, money: String }));
 vi.mock('../src/components/common/ui', () => ({ Page: ({ children }: { children: React.ReactNode }) => <main>{children}</main>, Button: () => null, Empty: () => null, Status: () => null }));
 vi.mock('../src/components/membership/MemberQRCode', () => ({ MemberQRCode: () => null }));
 vi.mock('../src/components/membership/MemberLevelProgress', () => ({ MemberLevelProgress: () => null }));
-vi.mock('../src/components/membership/MemberRewardIcons', () => ({ AffiliateCoinIcon: () => null, MemberPointsIcon: () => null }));
+vi.mock('../src/components/membership/MemberRewardIcons', () => ({ AffiliateCoinIcon: () => null, UserWalletIcon: () => null }));
 it('places My Offers directly after My Orders and navigates to the new personal wallet', () => {
   const html = renderToStaticMarkup(<Member />);
-  const orders = html.lastIndexOf('Đơn hàng của tôi'), offers = html.indexOf('Ưu đãi của tôi'), referrals = html.indexOf('Danh sách giới thiệu người mới');
-  expect(orders).toBeGreaterThan(-1); expect(offers).toBeGreaterThan(orders); expect(offers).toBeLessThan(referrals);
+  const orders = html.lastIndexOf('Đơn hàng của tôi'), offers = html.indexOf('Ưu đãi của tôi'), products = html.indexOf('Sản phẩm Affiliate');
+  expect(orders).toBeGreaterThan(-1); expect(offers).toBeGreaterThan(orders); expect(offers).toBeLessThan(products);
   state.actions['Ưu đãi của tôi'](); expect(state.push).toHaveBeenCalledWith('/my-offers');
+});
+it('replaces the member-points card with the user wallet while preserving the affiliate card', () => {
+  const html = renderToStaticMarkup(<Member />);
+  expect(html).toContain('Ví người dùng'); expect(html).toContain('Số dư Affiliate');
+  expect(html).not.toContain('Điểm thành viên');
+  state.actions['Thông tin Ví người dùng'](); expect(state.push).toHaveBeenCalledWith('/user-wallet');
 });
 it('places Affiliate Products below My Offers and opens personal affiliate products', () => {
   const html = renderToStaticMarkup(<Member />);
-  const offers = html.indexOf('Ưu đãi của tôi'), products = html.indexOf('Sản phẩm Affiliate'), referrals = html.indexOf('Danh sách giới thiệu người mới');
-  expect(products).toBeGreaterThan(offers); expect(products).toBeLessThan(referrals);
+  const offers = html.indexOf('Ưu đãi của tôi'), products = html.indexOf('Sản phẩm Affiliate'), leaderboard = html.indexOf('Bảng xếp hạng lượt giới thiệu');
+  expect(products).toBeGreaterThan(offers); expect(products).toBeLessThan(leaderboard);
   state.actions['Sản phẩm Affiliate'](); expect(state.push).toHaveBeenCalledWith('/affiliate-products');
+});
+it('removes the referred-user list from the profile menu and app routes', () => {
+  const html = renderToStaticMarkup(<Member />);
+  expect(html).not.toContain('Danh sách giới thiệu người mới');
+  expect(existsSync(new URL('../app/referrals.tsx', import.meta.url))).toBe(false);
 });

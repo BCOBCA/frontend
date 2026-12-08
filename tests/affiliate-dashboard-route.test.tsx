@@ -11,6 +11,7 @@ vi.mock('../src/services/api', () => ({ request: state.request }));
 vi.mock('../src/stores/auth', () => ({ useAuth: (select: (value: { user: typeof state.user }) => unknown) => select({ user: state.user }) }));
 vi.mock('../src/components/common/ui', () => ({ Page: ({ children }: { children: React.ReactNode }) => <main>{children}</main>, LoginNotice: () => <p>Login required</p>, Status: () => null }));
 vi.mock('../src/components/affiliate/AffiliateDashboardView', () => ({ AffiliateDashboardLinks: () => <p>Dashboard links</p>, AffiliateWalletCard: () => <p>Wallet</p> }));
+vi.mock('../src/components/affiliate/AffiliateTransferDialog', () => ({ AffiliateTransferDialog: () => null }));
 beforeEach(() => { vi.clearAllMocks(); state.user = { id: 'me' }; state.queries = []; });
 
 it('fetches only the monetary wallet without referral rank or invitation requests', async () => {

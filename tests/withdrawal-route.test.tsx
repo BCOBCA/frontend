@@ -20,12 +20,12 @@ it('does not load private data or show a withdrawal form for guests', () => {
 });
 it('scopes wallet/banks by account and prevents a double submission', async () => {
   renderToStaticMarkup(<WithdrawalForm userId="me" />);
-  expect(state.queryOptions.map(q => q.queryKey)).toEqual([['affiliate', 'me'], ['withdrawal-settings'], ['affiliate-bank-accounts', 'me']]);
+  expect(state.queryOptions.map(q => q.queryKey)).toEqual([['user-wallet', 'me'], ['withdrawal-settings'], ['affiliate-bank-accounts', 'me']]);
   state.props!.onSubmit(); state.props!.onSubmit(); expect(state.mutate[1]).toHaveBeenCalledTimes(1);
   const attempt = state.mutate[1].mock.calls[0][0] as WithdrawalAttempt;
   expect(attempt.payload).toEqual({ amount: 50000, bankAccountId: 'bank-me', expectedConfigurationRevision: 'reviewed-revision' });
   await state.mutations[1].mutationFn(attempt as never); await state.mutations[1].mutationFn(attempt as never);
-  expect(state.request).toHaveBeenLastCalledWith('POST', '/affiliate/withdrawals', attempt.payload, { 'Idempotency-Key': attempt.key });
+  expect(state.request).toHaveBeenLastCalledWith('POST', '/wallet/withdrawals', attempt.payload, { 'Idempotency-Key': attempt.key });
   expect(state.request.mock.calls[0][3]).toEqual(state.request.mock.calls[1][3]); expect(attempt.payload).not.toHaveProperty('feeAmount');
 });
 it('blocks submission without a bank and refreshes policy after a definitive rejection', () => {

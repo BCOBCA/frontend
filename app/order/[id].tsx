@@ -22,7 +22,7 @@ export default function OrderDetail() {
   const query = useQuery({ queryKey: ['order', user?.id, id], queryFn: () => request<Order>('GET', `/orders/${encodeURIComponent(id)}`), enabled: !!user && !!id });
   const cancel = useMutation({
     mutationFn: (reason: string) => request('POST', `/orders/${encodeURIComponent(id)}/cancel`, { reason: buyerCancellationReason(reason) }),
-    onSuccess: async () => { setCancelOpen(false); await Promise.all([query.refetch(), ...['orders', 'membership', 'vouchers', 'notifications'].map(key => queryClient.invalidateQueries({ queryKey: [key] }))]); },
+    onSuccess: async () => { setCancelOpen(false); await Promise.all([query.refetch(), ...['orders', 'membership', 'vouchers', 'notifications', 'user-wallet', 'user-wallet-history'].map(key => queryClient.invalidateQueries({ queryKey: [key] }))]); },
   });
   return <Page title="Chi tiết đơn hàng" back footerTab="member" bodyStyle={{ paddingHorizontal: width < 600 ? 12 : 20, paddingTop: width < 600 ? 12 : 10, paddingBottom: 20 }}>
     {!user ? <LoginNotice /> : <>

@@ -3,18 +3,18 @@ import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { router } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Clock, CircleCheck, CircleAlert, Package, Truck, ReceiptText, TicketPercent, UsersRound, Medal, FileText, UserRound, Heart, MessageSquare, MapPin, Info, ChevronRight } from 'lucide-react-native';
+import { Clock, CircleCheck, CircleAlert, Package, Truck, ReceiptText, TicketPercent, Medal, FileText, UserRound, Heart, MessageSquare, MapPin, Info, ChevronRight } from 'lucide-react-native';
 import { Page, Button, Empty, Status } from '../../src/components/common/ui';
 import { MemberQRCode } from '../../src/components/membership/MemberQRCode';
 import { MemberLevelProgress } from '../../src/components/membership/MemberLevelProgress';
 import { guestMembershipProgress } from '../../src/components/membership/membership-progress';
-import { AffiliateCoinIcon, MemberPointsIcon } from '../../src/components/membership/MemberRewardIcons';
+import { AffiliateCoinIcon, UserWalletIcon } from '../../src/components/membership/MemberRewardIcons';
 import { colors, money, styles as s } from '../../src/theme';
 import { request } from '../../src/services/api';
 import { useAuth } from '../../src/stores/auth';
-import type { Membership } from '../../src/types/api';
+import type { Membership, UserWallet } from '../../src/types/api';
 
-const menu = [ ['Đơn hàng của tôi', ReceiptText, '/orders'], ['Ưu đãi của tôi', TicketPercent, '/my-offers'], ['Sản phẩm Affiliate', Package, '/affiliate-products'], ['Danh sách giới thiệu người mới', UsersRound, '/referrals'], ['Bảng xếp hạng lượt giới thiệu', Medal, '/leaderboard'], ['Chính sách Affiliate', FileText, '/info/affiliate'], ['Chính sách giới thiệu bạn bè', FileText, '/info/referral'], ['Cá nhân', UserRound, '/profile'], ['Sản phẩm yêu thích', Heart, '/favorites'], ['Phản hồi và hỗ trợ', MessageSquare, '/feedback'], ['Danh sách địa chỉ', MapPin, '/addresses'], ['Về chúng tôi', Info, '/info/about'] ] as const;
+const menu = [ ['Đơn hàng của tôi', ReceiptText, '/orders'], ['Ưu đãi của tôi', TicketPercent, '/my-offers'], ['Sản phẩm Affiliate', Package, '/affiliate-products'], ['Bảng xếp hạng lượt giới thiệu', Medal, '/leaderboard'], ['Chính sách Affiliate', FileText, '/info/affiliate'], ['Chính sách giới thiệu bạn bè', FileText, '/info/referral'], ['Cá nhân', UserRound, '/profile'], ['Sản phẩm yêu thích', Heart, '/favorites'], ['Phản hồi và hỗ trợ', MessageSquare, '/feedback'], ['Danh sách địa chỉ', MapPin, '/addresses'], ['Về chúng tôi', Info, '/info/about'] ] as const;
 const statuses = [ ['Chờ xác nhận', Clock, 'PENDING'], ['Chờ giao hàng', Package, 'CONFIRMED'], ['Đang giao', Truck, 'SHIPPING'], ['Hoàn thành', CircleCheck, 'COMPLETED'] ] as const;
 export default function Member() {
   const { width } = useWindowDimensions();
@@ -22,6 +22,7 @@ export default function Member() {
   const user = useAuth(state => state.user);
   const logout = useMutation({ mutationFn: () => useAuth.getState().logout() });
   const member = useQuery({ queryKey: ['membership', user?.id], queryFn: () => request<Membership>('GET', '/membership'), enabled: !!user });
+  const wallet = useQuery({ queryKey: ['user-wallet', user?.id], queryFn: () => request<UserWallet>('GET', '/wallet'), enabled: !!user });
   const membership = user ? member.data : undefined;
   return <Page title="THÀNH VIÊN" header={false}><View style={{ backgroundColor: colors.member, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, padding: 12, paddingTop: 16, gap: 10 }}>
     <Text accessibilityRole="header" style={[s.title, { fontSize: 14, color: colors.muted }]}>THÀNH VIÊN</Text>
@@ -66,12 +67,12 @@ export default function Member() {
         </Pressable>)}
       </View> : <ScrollView horizontal contentContainerStyle={{ gap: 12, paddingTop: 16, paddingBottom: 12 }} showsHorizontalScrollIndicator={false}>{statuses.map(([label, Icon, status]) => <Pressable accessibilityRole="button" key={status} onPress={() => router.push({ pathname: '/orders', params: { status } })} style={{ alignItems: 'center', gap: 8, minWidth: 72 }}><Icon color={colors.text} size={24} strokeWidth={1.6} /><Text style={s.small}>{label}{membership?.orderCounts[status] ? ` (${membership.orderCounts[status]})` : ''}</Text></Pressable>)}</ScrollView>}
     </View>
-    <View style={{ flexDirection: 'row', padding: 12, gap: 12 }}>{[{ title: 'Điểm thành viên', value: membership ? `${membership.availablePoints} Điểm` : '—', Icon: MemberPointsIcon, route: '/points', infoRoute: '/membership-levels' }, { title: 'Số dư Affiliate', value: membership ? money(membership.affiliateBalance) : '—', Icon: AffiliateCoinIcon, route: '/affiliate', infoRoute: '/info/affiliate' }].map(({ title, value, Icon, route, infoRoute }) => <View key={title} style={[s.card, { flex: 1, padding: 10 }]}>
+    <View style={{ flexDirection: 'row', padding: 12, gap: 12 }}>{[{ title: 'Ví người dùng', value: user && wallet.data ? money(wallet.data.availableBalance) : '—', Icon: UserWalletIcon, route: '/user-wallet', infoRoute: '/user-wallet' }, { title: 'Số dư Affiliate', value: membership ? money(membership.affiliateBalance) : '—', Icon: AffiliateCoinIcon, route: '/affiliate', infoRoute: '/info/affiliate' }].map(({ title, value, Icon, route, infoRoute }) => <View key={title} style={[s.card, { flex: 1, padding: 10 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Thông tin ${title}`} onPress={() => router.push(infoRoute)} hitSlop={{ top: 8, bottom: 8 }}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 28, alignSelf: 'flex-start', maxWidth: '100%', opacity: pressed ? 0.65 : 1 })}>
         <Text style={[s.body, { fontWeight: '700', fontSize: 14, flexShrink: 1 }]}>{title}</Text><CircleAlert size={12} color={colors.primary} strokeWidth={2} />
       </Pressable>
-      <View style={s.between}><Text style={s.small}>{value}</Text><Icon size={48} /></View>
+      <View style={s.between}><Text numberOfLines={1} adjustsFontSizeToFit style={[s.small, { fontSize: 18, lineHeight: 26, fontWeight: '600', flexShrink: 1 }]}>{value}</Text><Icon size={48} /></View>
       {webOrders ? <Button title="Xem chi tiết ›" onPress={() => router.push(route)} /> : <Pressable accessibilityRole="button" accessibilityLabel={`Xem chi tiết ${title}`} onPress={() => router.push(route)} hitSlop={{ top: 7, bottom: 7 }}
         style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: 30, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 8, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}>
         <Text style={{ color: colors.surface, fontSize: 12, lineHeight: 18, fontWeight: '600' }}>Xem chi tiết ›</Text>

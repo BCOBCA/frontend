@@ -29,6 +29,14 @@ it('renders selected products by vendor with server totals and shipping discount
 it('places an eligible order through the existing callback', () => {
   const p = props(); renderToStaticMarkup(<CheckoutView {...p} />); state.actions['Đặt hàng'](); expect(p.onOrder).toHaveBeenCalledOnce();
 });
+it.each([undefined, 0, 8909999, 8910000])('requires the full total in the user wallet (%s)', balance => {
+  const p = props({ paymentMethod: 'WALLET', walletBalance: balance });
+  const html = renderToStaticMarkup(<CheckoutView {...p} />);
+  expect(html).toContain('Ví người dùng');
+  if (balance === 8910000) {
+    state.actions['Đặt hàng'](); expect(p.onOrder).toHaveBeenCalledOnce();
+  } else expect(state.actions['Đặt hàng']).toBeUndefined();
+});
 it('shows compact shipping and voucher rows for each shop with one combined summary', () => {
   const p = props();
   p.cart!.items.push(line({ id: 'second', storeId: 's2', storeName: 'Shop B' }));

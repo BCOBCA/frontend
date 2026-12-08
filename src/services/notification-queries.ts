@@ -5,5 +5,6 @@ export function refreshNotificationQueries(client: Pick<QueryClient, 'invalidate
   return Promise.all([
     ['notifications'], ['orders'], ['order'], ['membership'], ['reviews'], ['my-review'],
     ['referral-program'], ['referral-leaderboard'], ['referral-me'], ['referral-reward-history'], ['vouchers', 'mine'],
+    ['user-wallet'], ['user-wallet-history'], ['user-withdrawals'],
   ].map(queryKey => client.invalidateQueries({ queryKey })));
 }

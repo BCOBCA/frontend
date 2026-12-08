@@ -8,12 +8,15 @@ const item = (id: string, targetType = 'Order', readAt: string | null = null): N
 const page = (items: Notification[], index: number, totalPages: number): Page<Notification> => ({ items, page: index, pageSize: 100, totalItems: 101, totalPages });
 
 describe('notification inbox behavior', () => {
+  it('opens withdrawal notifications in wallet history', () => {
+    expect(notificationTarget({ ...item('withdrawal', 'UserWithdrawal'), type: 'USER_WITHDRAWAL_REJECTED' })).toEqual({ pathname: '/user-wallet-history' });
+  });
   it.each(['REFERRAL_POLICY_PUBLISHED', 'REFERRAL_POLICY_ACTIVE'])('opens %s in referral policy details', type => {
     expect(notificationTarget({ ...item('1', 'ReferralPolicy'), type })).toEqual({ pathname: '/info/referral' });
   });
   it('invalidates cached referral policies and rewards when notification data changes', async () => {
     const client = new QueryClient();
-    const keys = [['referral-program', 'MONTHLY_TOP', '2026-12'], ['referral-leaderboard', 'user', 'MONTHLY_TOP'], ['referral-me', 'user'], ['referral-reward-history', 'user'], ['vouchers', 'mine', 'user']];
+    const keys = [['referral-program', 'MONTHLY_TOP', '2026-12'], ['referral-leaderboard', 'user', 'MONTHLY_TOP'], ['referral-me', 'user'], ['referral-reward-history', 'user'], ['vouchers', 'mine', 'user'], ['user-wallet', 'user'], ['user-wallet-history', 'user'], ['user-withdrawals', 'user']];
     for (const key of [...keys, ['products']]) client.setQueryData(key, { old: true });
     await refreshNotificationQueries(client);
     for (const key of keys) expect(client.getQueryState(key)?.isInvalidated).toBe(true);

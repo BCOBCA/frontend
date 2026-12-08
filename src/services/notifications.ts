@@ -11,6 +11,7 @@ export function notificationBody(item: Notification) {
 
 export function notificationCategory(item: Notification): Exclude<NotificationCategory, 'all'> {
   const target = item.targetType?.toLowerCase() ?? '';
+  if (target === 'userwithdrawal') return 'account';
   const type = item.type?.toUpperCase() ?? '';
   if (target === 'order' || type.startsWith('ORDER')) return 'orders';
   if (['voucher', 'promotion', 'campaign'].includes(target) || /^(PROMOTION|VOUCHER)/.test(type)) return 'promotions';
@@ -54,6 +55,7 @@ export async function markAllNotificationsRead(items: Notification[], mark: (id:
 export function notificationTarget(item: Notification) {
   const type = item.type?.toUpperCase() ?? '';
   const target = item.targetType?.toLowerCase() ?? '';
+  if (target === 'userwithdrawal' || type.startsWith('USER_WITHDRAWAL_')) return { pathname: '/user-wallet-history' as const };
   if (target === 'referralpolicy' || type === 'REFERRAL_POLICY_PUBLISHED' || type === 'REFERRAL_POLICY_ACTIVE') return { pathname: '/info/referral' as const };
   if (type === 'REFERRAL_REWARD' || type === 'REFERRAL_REWARD_ISSUED') return { pathname: '/my-offers' as const };
   if (type === 'REFERRAL_RESULT' || ['referralperiod', 'referralrewardgrant', 'referralreward'].includes(target)) return { pathname: '/referral-rewards' as const };
