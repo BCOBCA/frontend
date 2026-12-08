@@ -3,9 +3,10 @@ import { AccessibilityInfo, Animated, AppState, Pressable, ScrollView, View, typ
 import { useFocusEffect } from 'expo-router';
 import type { Banner } from '../../types/api';
 import { HomeBanner } from './HomeBanner';
+import { homeBannerFrame } from './banner-layout';
 
 export function BannerCarousel({ banners, width }: { banners: Banner[]; width: number }) {
-  const pageWidth = Math.min(width, 1180);
+  const { width: pageWidth, height: pageHeight } = homeBannerFrame(width);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const currentIndex = useRef(0);
   const scrollEndTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -52,8 +53,9 @@ export function BannerCarousel({ banners, width }: { banners: Banner[]; width: n
     }, 120);
   };
 
-  return <View testID="banner-carousel" style={{ width: pageWidth, position: 'relative' }}>
+  return <View testID="banner-carousel" style={{ width: pageWidth, height: pageHeight, position: 'relative', overflow: 'hidden' }}>
     <ScrollView ref={scroll} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={16}
+      style={{ height: pageHeight }} contentContainerStyle={{ height: pageHeight }}
       onScroll={synchronizeScroll} onScrollBeginDrag={() => setDragging(true)} onScrollEndDrag={() => setDragging(false)}>
       {banners.map(banner => <HomeBanner key={banner.id} banner={banner} width={width} />)}
     </ScrollView>
