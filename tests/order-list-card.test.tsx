@@ -4,8 +4,8 @@ import { expect, it, vi } from 'vitest';
 import { OrderListCard } from '../src/components/orders/OrderListCard';
 import type { OrderSummary } from '../src/types/api';
 
-const state = vi.hoisted(() => ({ width: 1200, actions: {} as Record<string, () => void>, cardPress: undefined as undefined | ((event: {target:unknown})=>void) }));
-vi.mock('react-native', () => ({ View: 'div', Text: 'span', StyleSheet: { create: (v: unknown) => v }, useWindowDimensions: () => ({ width: state.width }), Pressable: ({ children, accessibilityLabel, accessibilityRole, testID, onPress, disabled }: { children: React.ReactNode; accessibilityLabel?: string; accessibilityRole?: string; testID?: string; onPress: (event?: never) => void; disabled?: boolean }) => { if(testID?.startsWith('order-card-'))state.cardPress=onPress; if (!disabled&&accessibilityLabel) state.actions[accessibilityLabel] = onPress; return accessibilityRole==='button'?<button disabled={disabled}>{children}</button>:<div>{children}</div>; } }));
+const state = vi.hoisted(() => ({ width: 1200, styles: {} as Record<string, { minHeight?: number }>, actions: {} as Record<string, () => void>, cardPress: undefined as undefined | ((event: {target:unknown})=>void) }));
+vi.mock('react-native', () => ({ View: 'div', Text: 'span', StyleSheet: { create: (v: unknown) => v }, useWindowDimensions: () => ({ width: state.width }), Pressable: ({ children, accessibilityLabel, accessibilityRole, testID, onPress, disabled, style }: { children: React.ReactNode; accessibilityLabel?: string; accessibilityRole?: string; testID?: string; onPress: (event?: never) => void; disabled?: boolean; style?: { minHeight?: number } | ((state: { pressed: boolean }) => { minHeight?: number }) }) => { if (accessibilityLabel && style) state.styles[accessibilityLabel] = typeof style === 'function' ? style({ pressed: false }) : style; if(testID?.startsWith('order-card-'))state.cardPress=onPress; if (!disabled&&accessibilityLabel) state.actions[accessibilityLabel] = onPress; return accessibilityRole==='button'?<button disabled={disabled}>{children}</button>:<div>{children}</div>; } }));
 vi.mock('expo-image', () => ({ Image: ({ accessibilityLabel }: { accessibilityLabel: string }) => <img alt={accessibilityLabel} /> }));
 vi.mock('lucide-react-native', () => Object.fromEntries(['Package','Copy','Check','Clock3','Truck','CircleCheck','CircleX','Store','ChevronRight','MapPin','Star','ShoppingCart'].map(name => [name, () => null])));
 const order: OrderSummary = { id: 'a', orderCode: 'BCA123', status: 'PENDING', paymentStatus: 'UNPAID', totalAmount: 9010000, createdAt: '2026-11-10T09:05:00Z', storeName: 'ANKT Store', items: [{ id: 'line', productId: 'product', productName: 'Tai nghe Bluetooth ANKT Pro', variantName: 'Màu trắng', imageUrl: 'https://example.test/image.jpg', storeName: 'ANKT Store', storeSlug: 'ankt', quantity: 2, unitPrice: 4505000, totalPrice: 9010000 }] };
@@ -72,4 +72,23 @@ it('shows only the first product per shop and counts the hidden lines', () => {
   expect(html).not.toContain('Sản phẩm thứ hai');
   expect(html).toContain('+1 sản phẩm khác');
   expect(html).toContain('9.010.000 VNĐ');
+});
+
+it.each([375, 414, 599])('keeps reviewed multi-product order actions equally compact at %ipx', width => {
+  state.width = width;
+  state.styles = {};
+  const items = [
+    { ...order.items![0], hasReview: true },
+    { ...order.items![0], id: 'second', hasReview: true },
+  ];
+  renderToStaticMarkup(<OrderListCard order={{ ...order, status: 'COMPLETED', items }} {...actions()} />);
+  expect(state.styles['Xem đánh giá đơn BCA123'].minHeight).toBe(32);
+  expect(state.styles['Xem chi tiết đơn BCA123'].minHeight).toBe(32);
+});
+it.each([375, 414])('keeps cancel and details equally compact for newly placed orders at %ipx', width => {
+  state.width = width;
+  state.styles = {};
+  renderToStaticMarkup(<OrderListCard order={order} {...actions()} />);
+  expect(state.styles['Hủy đơn BCA123'].minHeight).toBe(32);
+  expect(state.styles['Xem chi tiết đơn BCA123'].minHeight).toBe(32);
 });

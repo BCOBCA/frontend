@@ -18,9 +18,13 @@ vi.mock('../src/components/common/ui', () => ({ Status: ({ error, loading }: { e
 vi.mock('../src/components/checkout/CheckoutAddress', () => ({ CheckoutAddress: ({ address }: { address: { recipientName: string } }) => <div>{address.recipientName}</div> }));
 const line = (overrides: Partial<CartItem> = {}): CartItem => ({ id: 'a', productId: 'p', variantId: 'v', brandId: 'b', brandName: 'Apple', storeId: 's', storeName: 'Phong Vũ', name: 'AirPods', variantName: 'Trắng', imageUrl: '', unitPrice: 3000000, quantity: 3, availableStock: 10, isSelected: true, isAvailable: true, ...overrides });
 function props(overrides: Partial<CheckoutViewProps> = {}): CheckoutViewProps {
-  return { cart: { items: [line()], selectedTotal: 9000000, selectedCount: 3 }, addresses: [{ id: 'home', recipientName: 'Người nhận', phone: '0312312312', addressLine: '123 Nguyễn Văn Trỗi', provinceCode: '79', wardCode: '27343', isDefault: true }], addressId: 'home', preview: { subtotal: 9000000, discountAmount: 100000, shippingFee: 30000, shippingDiscountAmount: 20000, totalAmount: 8910000, selectedCount: 3, cartHash: 'hash' }, note: '', onAddress: vi.fn(), onSelectVoucher: vi.fn(), onAutoVouchers: vi.fn(), onNote: vi.fn(), onAddAddress: vi.fn(), onCart: vi.fn(), onOrder: vi.fn(), onRetry: vi.fn(), onRetryPreview: vi.fn(), ...overrides };
+  return { cart: { items: [line()], selectedTotal: 9000000, selectedCount: 3 }, addresses: [{ id: 'home', recipientName: 'Người nhận', phone: '0312312312', addressLine: '123 Nguyễn Văn Trỗi', provinceCode: '79', wardCode: '27343', isDefault: true }], addressId: 'home', preview: { subtotal: 9000000, discountAmount: 100000, shippingFee: 30000, shippingDiscountAmount: 20000, totalAmount: 8910000, selectedCount: 3, cartHash: 'hash' }, note: '', onAddress: vi.fn(), onSelectVoucher: vi.fn(), onNote: vi.fn(), onAddAddress: vi.fn(), onCart: vi.fn(), onOrder: vi.fn(), onRetry: vi.fn(), onRetryPreview: vi.fn(), ...overrides };
 }
 beforeEach(() => { state.actions = {}; state.width = 1100; });
+it('shows PayOS QR as the selected payment method', () => {
+  const html = renderToStaticMarkup(<CheckoutView {...props()} paymentMethod="PAYOS" payOsAvailable />);
+  expect(html).toContain('Quét mã QR');
+});
 it('renders selected products by vendor with server totals and shipping discount', () => {
   const html = renderToStaticMarkup(<CheckoutView {...props({ cart: { items: [line(), line({ id: 'hidden', name: 'Không chọn', isSelected: false })], selectedCount: 3, selectedTotal: 9000000 } })} />);
   for (const text of ['Phong Vũ', 'AirPods', 'Trắng', 'x3', '9.000.000 VNĐ', '8.910.000 VNĐ', 'Giảm phí vận chuyển', 'Tóm tắt thanh toán']) expect(html).toContain(text);

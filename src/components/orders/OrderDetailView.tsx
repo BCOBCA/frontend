@@ -1,4 +1,5 @@
 import { canCancelOrder } from '../../services/order-cancellation';
+import { payOsCanResume } from '../../services/payos-rules';
 import { ghnStatusLabels } from '../../services/ghn-status';
 import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
@@ -9,11 +10,11 @@ import { groupOrderItems, orderProgress, orderStatusLabels, orderHistoryLabels }
 import type { Order, OrderItem } from '../../types/api';
 import { OrderShippingAddress } from './OrderShippingAddress';
 
-type Props = { order: Order; busy?: boolean; refreshing?: boolean; canReturn?: boolean; canComplain?: boolean; returnDeadline?: string | null; hasReturnRequest?: boolean; onCancel: () => void; onRefund: () => void; onReview: (item: OrderItem) => void; onStore: (slug: string) => void };
+type Props = { order: Order; busy?: boolean; refreshing?: boolean; canReturn?: boolean; canComplain?: boolean; returnDeadline?: string | null; hasReturnRequest?: boolean; onPay?: () => void; onCancel: () => void; onRefund: () => void; onReview: (item: OrderItem) => void; onStore: (slug: string) => void };
 const shipmentStatusLabels: Record<string, string> = { ...ghnStatusLabels, DELIVERED: 'Đã giao hàng', CANCELLED: 'Đã hủy vận đơn', SHIPPING: 'Đang giao', SHIPPED: 'Đã bàn giao vận chuyển', CREATED: 'Đã tạo vận đơn', IN_TRANSIT: 'Đang vận chuyển' };
 const card: ViewStyle = { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: '#EEEEF3', boxShadow: '0 3px 14px rgba(35,37,53,0.025)' };
 const divider: ViewStyle = { borderTopWidth: 1, borderTopColor: '#EEEEF3' };
-const bannerTitles: Record<string, string> = { PENDING: 'Đặt hàng thành công!', CONFIRMED: 'Đơn hàng đã được xác nhận', READY: 'Đơn hàng sẵn sàng giao', SHIPPING: 'Đơn hàng đang được giao', DELIVERED: 'Đơn hàng đã hoàn thành', COMPLETED: 'Đơn hàng đã hoàn thành', RETURNED: 'Vận chuyển đã hoàn hàng về shop', CANCELLED: 'Đơn hàng đã hủy', REFUNDED: 'Đơn hàng đã hoàn tiền' };
+const bannerTitles: Record<string, string> = { AWAITING_PAYMENT: 'Chưa hoàn tất đặt hàng', PENDING: 'Đặt hàng thành công!', CONFIRMED: 'Đơn hàng đã được xác nhận', READY: 'Đơn hàng sẵn sàng giao', SHIPPING: 'Đơn hàng đang được giao', DELIVERED: 'Đơn hàng đã hoàn thành', COMPLETED: 'Đơn hàng đã hoàn thành', RETURNED: 'Vận chuyển đã hoàn hàng về shop', CANCELLED: 'Đơn hàng đã hủy', REFUNDED: 'Đơn hàng đã hoàn tiền' };
 
 function Panel({ title, Icon, children }: { title: string; Icon: LucideIcon; children: ReactNode }) {
   const compact = useWindowDimensions().width < 600;
@@ -29,7 +30,7 @@ function ProductRow({ item, reviewable, onReview, compact }: { item: OrderItem; 
   const reviewLabel = item.hasReview ? 'Xem đánh giá' : 'Đánh giá';
   return <View style={[divider, { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }]}>
     <View style={{ width: compact ? 48 : 56, height: compact ? 48 : 56, flexShrink: 0, borderRadius: 7, overflow: 'hidden', backgroundColor: '#F3F3F6', alignItems: 'center', justifyContent: 'center' }}>{item.imageUrl && failed !== item.imageUrl ? <Image source={{ uri: item.imageUrl }} contentFit="contain" accessibilityLabel={item.productName} style={{ width: '100%', height: '100%' }} onError={() => setFailed(item.imageUrl ?? '')} /> : <Package size={28} color={colors.muted} />}</View>
-    <View style={{ flex: 1, minWidth: 0, gap: 5 }}><Text style={{ color: colors.text, fontSize: 13, lineHeight: 19, fontWeight: '600' }}>{item.productName}</Text>{!!item.variantName && <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18 }}>{item.variantName}</Text>}<Text style={{ color: '#E1232E', fontSize: 14, fontWeight: '700' }}>{money(item.unitPrice)}</Text>{(item.quantity > 1 || item.totalPrice !== item.unitPrice) && <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18 }}>Thành tiền: {money(item.totalPrice)}</Text>}{(reviewable || item.hasReview) && <Pressable accessibilityRole="button" accessibilityLabel={`${reviewLabel} ${item.productName}`} onPress={onReview} style={({ pressed }) => ({ minHeight: 36, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: '#F4B6BB', borderRadius: 6, opacity: pressed ? 0.6 : 1 })}><Text style={{ color: '#D92833', fontSize: 12, fontWeight: '600' }}>{reviewLabel}</Text></Pressable>}</View>
+    <View style={{ flex: 1, minWidth: 0, gap: 5 }}><Text style={{ color: colors.text, fontSize: 13, lineHeight: 19, fontWeight: '600' }}>{item.productName}</Text>{!!item.variantName && <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18 }}>{item.variantName}</Text>}<Text style={{ color: '#E1232E', fontSize: 14, fontWeight: '700' }}>{money(item.unitPrice)}</Text>{(item.quantity > 1 || item.totalPrice !== item.unitPrice) && <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18 }}>Thành tiền: {money(item.totalPrice)}</Text>}{(reviewable || item.hasReview) && <Pressable accessibilityRole="button" accessibilityLabel={`${reviewLabel} ${item.productName}`} onPress={onReview} style={({ pressed }) => ({ minHeight: compact ? 32 : 36, alignSelf: 'flex-end', justifyContent: 'center', paddingHorizontal: compact ? 6 : 10, borderWidth: 1, borderColor: '#F4B6BB', borderRadius: 6, opacity: pressed ? 0.6 : 1 })}><Text style={{ color: '#D92833', fontSize: compact ? 11 : 12, fontWeight: '600' }}>{reviewLabel}</Text></Pressable>}</View>
     <Text style={{ color: colors.text, fontSize: 13, fontWeight: '600' }}>x{item.quantity}</Text>
   </View>;
 }
@@ -58,7 +59,7 @@ function Amount({ title, value, discount }: { title: string; value: number; disc
   return <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}><Text style={{ color: colors.text, fontSize: 13, lineHeight: 20, flex: 1 }}>{title}</Text><Text style={{ color: discount ? '#E52531' : colors.text, fontSize: 13, lineHeight: 20, fontWeight: '700' }}>{discount && value > 0 ? '-' : ''}{money(value)}</Text></View>;
 }
 
-export function OrderDetailView({ order, busy, refreshing, canReturn = false, canComplain = false, returnDeadline, hasReturnRequest = false, onCancel, onRefund, onReview, onStore }: Props) {
+export function OrderDetailView({ order, busy, refreshing, canReturn = false, canComplain = false, returnDeadline, hasReturnRequest = false, onPay, onCancel, onRefund, onReview, onStore }: Props) {
   const { width } = useWindowDimensions();
   const wide = width >= 1000;
   const compact = width < 600;
@@ -67,7 +68,7 @@ export function OrderDetailView({ order, busy, refreshing, canReturn = false, ca
   const history = [...(order.history ?? [])].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   const reviewable = order.canReview ?? (order.status === 'DELIVERED' || order.status === 'COMPLETED' || order.status === 'REFUNDED' || order.shipments.some(shipment => !!shipment.deliveredAt));
   const BannerIcon = order.status === 'CANCELLED' ? CircleX : order.status === 'REFUNDED' ? RotateCcw : CircleCheck;
-  const payment = order.paymentMethod === 'COD' || !order.paymentMethod ? 'Thanh toán khi nhận hàng (COD)' : order.paymentMethod === 'WALLET' ? 'Ví người dùng' : order.paymentMethod;
+  const payment = order.paymentMethod === 'COD' || !order.paymentMethod ? 'Thanh toán khi nhận hàng (COD)' : order.paymentMethod === 'WALLET' ? 'Ví người dùng' : order.paymentMethod === 'PAYOS' ? 'Quét mã QR' : order.paymentMethod;
   const paymentStatus = order.paymentStatus === 'PARTIALLY_REFUNDED' ? 'Đã hoàn tiền một phần' : order.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền' : order.paymentStatus === 'PAID' ? 'Đã thanh toán' : order.paymentStatus === 'UNPAID' ? 'Chưa thanh toán' : order.paymentStatus;
   return <View style={{ gap: 12 }}>
     <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'flex-start' : 'stretch', gap: 12 }}>
@@ -92,7 +93,8 @@ export function OrderDetailView({ order, busy, refreshing, canReturn = false, ca
       <View style={{ width: wide ? 320 : undefined, gap: 10, flexShrink: 0 }}>
         <Panel title="Tóm tắt đơn hàng" Icon={ReceiptText}><View style={[divider, { paddingTop: 10, gap: 8 }]}><Amount title={`Tiền hàng (${count} sản phẩm)`} value={order.subtotal} /><Amount title="Giảm tiền hàng" value={order.discountAmount} discount /><Amount title="Phí giao hàng" value={order.shippingFee} />{!!order.shippingDiscountAmount && <Amount title="Giảm phí vận chuyển" value={order.shippingDiscountAmount} discount />}</View><View style={{ backgroundColor: '#FFF0F2', borderRadius: 8, padding: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}><Text style={{ color: '#D91F2C', fontSize: 13, fontWeight: '700' }}>Tổng tiền thanh toán</Text><Text style={{ color: '#E11726', fontSize: 16, fontWeight: '800' }}>{money(order.totalAmount)}</Text></View></Panel>
         <Panel title="Phương thức thanh toán" Icon={CreditCard}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F4F4F7', padding: 10, borderRadius: 7 }}><CreditCard size={20} color={colors.primary} /><Text style={{ color: colors.text, fontSize: 13, lineHeight: 20, flex: 1 }}>{payment}</Text></View><Text style={{ color: colors.muted, fontSize: 12 }}>{paymentStatus}</Text></Panel>
-        {((canCancelOrder(order)) || (['DELIVERED','COMPLETED'].includes(order.status) && ['PAID','PARTIALLY_REFUNDED'].includes(order.paymentStatus)) || hasReturnRequest || canComplain) && <View style={[card, { padding: 12, gap: 8 }]}>
+        {((canCancelOrder(order)) || (onPay && payOsCanResume(order)) || (['DELIVERED','COMPLETED'].includes(order.status) && ['PAID','PARTIALLY_REFUNDED'].includes(order.paymentStatus)) || hasReturnRequest || canComplain) && <View style={[card, { padding: 12, gap: 8 }]}>
+          {onPay && payOsCanResume(order) && <OutlineAction title="Thanh toán QR" Icon={CreditCard} disabled={blocked} onPress={onPay} />}
           {canCancelOrder(order) && <OutlineAction title={busy ? 'Đang hủy...' : 'Hủy đơn hàng'} label="Hủy đơn hàng" Icon={X} disabled={blocked} onPress={onCancel} />}
           {['DELIVERED','COMPLETED'].includes(order.status) && ['PAID','PARTIALLY_REFUNDED'].includes(order.paymentStatus) && canReturn && <><OutlineAction title="Trả hàng" Icon={RotateCcw} disabled={blocked} onPress={onRefund} />{returnDeadline && <Text style={{ color: colors.muted,fontSize: 11,lineHeight: 17 }}>Hạn trả hàng: {dateTime(returnDeadline)} · 7 ngày từ lúc giao thành công.</Text>}</>}
           {canComplain&&!canReturn&&!hasReturnRequest&&<OutlineAction title="Khiếu nại về đơn hàng" Icon={History} onPress={onRefund}/>}

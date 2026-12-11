@@ -23,11 +23,11 @@ function CartRow({ item, compact, busy, onChange }: { item: CartItem; compact: b
   const control = (increase: boolean) => {
     const disabled = busy || !item.isAvailable || (increase ? item.quantity >= Math.min(item.availableStock, 999) : item.quantity <= 1);
     const Icon = increase ? Plus : Minus;
-    return <Pressable accessibilityRole="button" accessibilityLabel={`${increase ? 'Tăng' : 'Giảm'} số lượng ${item.name}`} disabled={disabled} onPress={() => onChange({ type: 'quantity', item, quantity: item.quantity + (increase ? 1 : -1) })} style={({ pressed }) => ({ width: 36, height: 44, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.5 : 1 })}><Icon size={17} color={colors.text} /></Pressable>;
+    return <Pressable accessibilityRole="button" accessibilityLabel={`${increase ? 'Tăng' : 'Giảm'} số lượng ${item.name}`} disabled={disabled} onPress={() => onChange({ type: 'quantity', item, quantity: item.quantity + (increase ? 1 : -1) })} style={({ pressed }) => ({ width: 32, height: 36, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.5 : 1 })}><Icon size={15} color={colors.text} /></Pressable>;
   };
   const controls = <View style={{ flexDirection: 'row', alignItems: 'center', gap: compact ? 12 : 24 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: 9, overflow: 'hidden' }}>
-      {control(false)}<Text accessibilityLabel={`Số lượng ${item.name}: ${item.quantity}`} style={{ minWidth: 26, textAlign: 'center', fontSize: 14, fontWeight: '600', color: colors.text }}>{item.quantity}</Text>{control(true)}
+      {control(false)}<Text accessibilityLabel={`Số lượng ${item.name}: ${item.quantity}`} style={{ minWidth: 22, textAlign: 'center', fontSize: 13, fontWeight: '600', color: colors.text }}>{item.quantity}</Text>{control(true)}
     </View>
     <View style={{ borderLeftWidth: 1, borderLeftColor: colors.border, paddingLeft: compact ? 8 : 16 }}><Pressable accessibilityRole="button" accessibilityLabel={`Xóa ${item.name}`} disabled={busy} onPress={() => onChange({ type: 'remove', item })} style={({ pressed }) => ({ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.35 : pressed ? 0.5 : 1 })}><Trash2 size={20} color={colors.text} strokeWidth={1.8} /></Pressable></View>
   </View>;
@@ -38,7 +38,7 @@ function CartRow({ item, compact, busy, onChange }: { item: CartItem; compact: b
         {item.imageUrl && failedImage !== item.imageUrl ? <Image source={{ uri: item.imageUrl }} contentFit="contain" style={{ width: '100%', height: '100%' }} onError={() => setFailedImage(item.imageUrl)} accessibilityLabel={item.name} /> : <Package size={30} color={colors.muted} />}
       </View>
       <View style={{ flex: 1, minWidth: 0, gap: 4, paddingLeft: compact ? 10 : 14, paddingRight: compact ? 0 : 20 }}>
-        <Text style={{ fontSize: compact ? 14 : 15, lineHeight: compact ? 20 : 22, color: colors.text, fontWeight: '700' }}>{item.name}</Text>
+        <Text numberOfLines={2} ellipsizeMode="tail" style={{ fontSize: compact ? 14 : 15, lineHeight: compact ? 20 : 22, color: colors.text, fontWeight: '700' }}>{item.name}</Text>
         {!!item.variantName && <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18 }}>{item.variantName}</Text>}
         <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '700' }}>{money(item.unitPrice)}</Text>
         {!eligible && <Text style={{ fontSize: 12, color: colors.primary }}>{!item.isAvailable ? 'Sản phẩm ngừng kinh doanh' : item.availableStock < 1 ? 'Sản phẩm hết hàng' : `Chỉ còn ${item.availableStock} sản phẩm`}</Text>}

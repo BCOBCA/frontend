@@ -23,9 +23,9 @@ const tones: Record<string, { color: string; background: string; Icon: LucideIco
 function Action({ title, label, Icon, primary, disabled, smallScreenCompact, onPress }: { title: string; label: string; Icon?: LucideIcon; primary?: boolean; disabled?: boolean; smallScreenCompact?: boolean; onPress: () => void }) {
   const { width } = useWindowDimensions();
   const compact = width < 600;
-  const small = smallScreenCompact && width < 400;
+  const small = smallScreenCompact && compact;
   const color = primary ? colors.surface : colors.text;
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} hitSlop={4} style={({ pressed }) => ({ minHeight: small ? 36 : compact ? 44 : 32, minWidth: small ? 80 : 88, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: small ? 4 : 5, paddingHorizontal: small ? 8 : 10, paddingVertical: 5, borderWidth: 1, borderColor: primary ? colors.primary : '#A5A6B2', borderRadius: 6, backgroundColor: primary ? colors.primary : colors.surface, opacity: disabled ? 0.45 : pressed ? 0.7 : 1 })}>{Icon && <Icon size={small ? 13 : 14} color={color} />}<Text style={{ fontSize: small ? 11 : 12, fontWeight: '600', color }}>{title}</Text></Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} hitSlop={4} style={({ pressed }) => ({ minHeight: small ? 32 : compact ? 44 : 32, minWidth: small ? 72 : 88, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: small ? 4 : 5, paddingHorizontal: small ? 6 : 10, paddingVertical: 5, borderWidth: 1, borderColor: primary ? colors.primary : '#A5A6B2', borderRadius: 6, backgroundColor: primary ? colors.primary : colors.surface, opacity: disabled ? 0.45 : pressed ? 0.7 : 1 })}>{Icon && <Icon size={small ? 12 : 14} color={color} />}<Text style={{ fontSize: small ? 11 : 12, fontWeight: '600', color }}>{title}</Text></Pressable>;
 }
 
 function Product({ item, compact }: { item: OrderItem; compact: boolean }) {
@@ -60,11 +60,11 @@ export function OrderListCard({ order, busy, copied, onCopy, onDetails, onCancel
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: compact ? 8 : 14, flexWrap: 'wrap', paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}><Text style={{ fontSize: 12, color: colors.text }}>Tổng thanh toán:</Text><Text style={{ fontSize: 14, fontWeight: '700', color: colors.primary }}>{money(order.totalAmount)}</Text></View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' }}>
-        {canCancelOrder(order) && <Action title={busy ? 'Đang hủy…' : 'Hủy đơn'} label={`Hủy đơn ${order.orderCode}`} disabled={busy} onPress={onCancel} />}
+        {canCancelOrder(order) && <Action title={busy ? 'Đang hủy…' : 'Hủy đơn'} label={`Hủy đơn ${order.orderCode}`} disabled={busy} smallScreenCompact onPress={onCancel} />}
         {returnAction}
         {order.status === 'SHIPPING' && <Action title="Theo dõi đơn" label={`Theo dõi đơn ${order.orderCode}`} Icon={MapPin} onPress={onDetails} />}
         {(reviewable || allReviewed) && !!order.items?.length && <Action title={allReviewed ? 'Xem đánh giá' : 'Đánh giá'} label={`${allReviewed ? 'Xem đánh giá' : 'Đánh giá'} đơn ${order.orderCode}`} Icon={Star} smallScreenCompact onPress={onReview} />}
-        <Action title={completed && singleProduct ? 'Mua lại' : 'Xem chi tiết'} label={completed && singleProduct ? `Mua lại đơn ${order.orderCode}` : `Xem chi tiết đơn ${order.orderCode}`} Icon={completed && singleProduct ? ShoppingCart : undefined} smallScreenCompact={completed && singleProduct} primary onPress={completed && singleProduct ? onBuyAgain : onDetails} />
+        <Action title={completed && singleProduct ? 'Mua lại' : 'Xem chi tiết'} label={completed && singleProduct ? `Mua lại đơn ${order.orderCode}` : `Xem chi tiết đơn ${order.orderCode}`} Icon={completed && singleProduct ? ShoppingCart : undefined} smallScreenCompact primary onPress={completed && singleProduct ? onBuyAgain : onDetails} />
       </View>
     </View>
   </Pressable>;

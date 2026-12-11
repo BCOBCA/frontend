@@ -14,10 +14,10 @@ import { colors, money } from '../../theme';
 
 export type CheckoutViewProps = {
   cart?: Cart; addresses: Address[]; addressId: string; preview?: CheckoutPreview;
-  paymentMethod?: 'COD' | 'WALLET'; walletBalance?: number; onPaymentMethod?: (value: 'COD' | 'WALLET') => void;
+  paymentMethod?: 'COD' | 'WALLET' | 'PAYOS'; walletBalance?: number; payOsAvailable?: boolean; onPaymentMethod?: (value: 'COD' | 'WALLET' | 'PAYOS') => void;
   note: string; automaticVouchers?: boolean; hideSubmitButton?: boolean;
   loading?: boolean; refreshing?: boolean; previewLoading?: boolean; busy?: boolean; error?: unknown; previewError?: unknown;
-  onAddress: (id: string) => void; onSelectVoucher: (category: CheckoutVoucherCategory, code: string | null) => void; onAutoVouchers: () => void; onNote: (value: string) => void;
+  onAddress: (id: string) => void; onSelectVoucher: (category: CheckoutVoucherCategory, code: string | null) => void; onNote: (value: string) => void;
   onAddAddress: () => void; onCart: () => void; onOrder: () => void; onRetry: () => void; onRetryPreview: () => void;
 };
 const panel: ViewStyle = { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border, boxShadow: '0 3px 14px rgba(30,32,45,0.035)' };
@@ -62,7 +62,7 @@ export function CheckoutView(p: CheckoutViewProps) {
   const items = p.cart?.items.filter(item => item.isSelected) ?? [];
   const selectedCodes = p.preview?.appliedVoucherCodes ?? [];
   const locked = !!p.busy || !!p.previewLoading;
-  const orderDisabled = (p.paymentMethod === 'WALLET' && (p.walletBalance === undefined || p.walletBalance < (p.preview?.totalAmount ?? Infinity))) || locked || p.loading || p.refreshing || p.previewLoading || !!p.error || !!p.previewError || !p.preview || !address || !p.cart?.selectedCount || !items.length || items.some(item => !canSelectCartItem(item));
+  const orderDisabled = (p.paymentMethod === 'PAYOS' && (!p.payOsAvailable || (p.preview?.totalAmount ?? 0) <= 0)) || (p.paymentMethod === 'WALLET' && (p.walletBalance === undefined || p.walletBalance < (p.preview?.totalAmount ?? Infinity))) || locked || p.loading || p.refreshing || p.previewLoading || !!p.error || !!p.previewError || !p.preview || !address || !p.cart?.selectedCount || !items.length || items.some(item => !canSelectCartItem(item));
   return <View style={{ gap: 16 }}>
     <Status loading={p.loading} error={p.error} retry={p.onRetry} />
     <View style={[panel, { paddingHorizontal: compact ? 16 : 20, paddingVertical: 14, gap: 12 }]}>
@@ -91,7 +91,7 @@ export function CheckoutView(p: CheckoutViewProps) {
               style={({ pressed }) => ({ minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#F0F0F2', opacity: locked ? 0.45 : pressed ? 0.65 : 1 })}>
               <TicketPercent size={16} color="#F33055" /><Text style={{ color: colors.text, fontSize: 13, flex: 1 }}>Voucher của shop</Text><Text style={{ color: saving ? '#F33055' : colors.muted, fontSize: 12 }}>{saving ? `-${money(saving)}` : 'Chọn voucher'}</Text><ChevronRight size={15} color={colors.muted} />
             </Pressable>
-            {voucherOpen === category && <CheckoutVoucherPicker category={category} vouchers={p.preview?.vouchers ?? []} selectedCodes={selectedCodes} loading={p.previewLoading} error={p.previewError} disabled={locked} onSelect={p.onSelectVoucher} onAuto={p.onAutoVouchers} />}
+            {voucherOpen === category && <CheckoutVoucherPicker category={category} vouchers={p.preview?.vouchers ?? []} selectedCodes={selectedCodes} loading={p.previewLoading} error={p.previewError} disabled={locked} onSelect={p.onSelectVoucher} />}
             <View style={{ minHeight: 48, backgroundColor: '#F0FAFA', borderRadius: 7, paddingVertical: 10, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Truck size={17} color="#258A8D" /><View style={{ flex: 1, gap: 3 }}><Text style={{ color: '#354C4D', fontSize: 12 }}>Giao hàng GHN</Text>{storeOrder?.expectedDeliveryAt && <Text style={{ color: '#6F8081', fontSize: 11 }}>Dự kiến {new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(storeOrder.expectedDeliveryAt))}</Text>}</View>
               {!!storeOrder?.shippingDiscountAmount && <Text style={{ color: '#8B999A', textDecorationLine: 'line-through', fontSize: 11 }}>{money(storeOrder.shippingFee)}</Text>}
@@ -111,18 +111,18 @@ export function CheckoutView(p: CheckoutViewProps) {
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', minHeight: 54, gap: 9, opacity: locked ? 0.45 : pressed ? 0.65 : 1 })}>
                 <Icon size={18} color="#F33055" /><Text style={{ color: colors.text, fontSize: 14, fontWeight: '600', flex: 1 }}>{title}</Text><Text style={{ color: saving ? '#F33055' : colors.muted, fontSize: 12 }}>{saving ? `-${money(saving)}` : 'Chọn voucher'}</Text><ChevronRight size={16} color={colors.muted} />
               </Pressable>
-              {voucherOpen === category && <CheckoutVoucherPicker category={category} vouchers={p.preview?.vouchers ?? []} selectedCodes={selectedCodes} loading={p.previewLoading} error={p.previewError} disabled={locked} onSelect={p.onSelectVoucher} onAuto={p.onAutoVouchers} />}
+              {voucherOpen === category && <CheckoutVoucherPicker category={category} vouchers={p.preview?.vouchers ?? []} selectedCodes={selectedCodes} loading={p.previewLoading} error={p.previewError} disabled={locked} onSelect={p.onSelectVoucher} />}
             </View>;
           })}
         </View>
         <View style={[panel, { paddingHorizontal: compact ? 14 : 20 }]}>
           <OptionRow title="Phương thức thanh toán" Icon={CreditCard} compact={compact}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Text style={{ flex: 1, fontSize: 13, color: colors.text }}>{p.paymentMethod === 'WALLET' ? 'Ví người dùng' : 'Thanh toán khi nhận hàng (COD)'}</Text><Action title={paymentOpen ? 'Thu gọn' : 'Thay đổi'} label="Thay đổi phương thức thanh toán" disabled={locked} onPress={() => setPaymentOpen(!paymentOpen)} /></View>
-            {paymentOpen && <View style={{ paddingVertical: 10, gap: 8 }}>{(['COD', 'WALLET'] as const).map(method => {
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Text style={{ flex: 1, fontSize: 13, color: colors.text }}>{p.paymentMethod === 'PAYOS' ? 'Quét mã QR' : p.paymentMethod === 'WALLET' ? 'Ví người dùng' : 'Thanh toán khi nhận hàng (COD)'}</Text><Action title={paymentOpen ? 'Thu gọn' : 'Thay đổi'} label="Thay đổi phương thức thanh toán" disabled={locked} onPress={() => setPaymentOpen(!paymentOpen)} /></View>
+            {paymentOpen && <View style={{ paddingVertical: 10, gap: 8 }}>{(['COD', 'WALLET', 'PAYOS'] as const).map(method => {
               const checked = (p.paymentMethod ?? 'COD') === method;
-              const insufficient = method === 'WALLET' && (p.walletBalance === undefined || p.walletBalance < (p.preview?.totalAmount ?? Infinity));
+              const insufficient = method === 'PAYOS' ? !p.payOsAvailable || (p.preview?.totalAmount ?? 0) <= 0 : method === 'WALLET' && (p.walletBalance === undefined || p.walletBalance < (p.preview?.totalAmount ?? Infinity));
               return <Pressable key={method} accessibilityRole="radio" accessibilityState={{ checked, disabled: locked || insufficient }} aria-checked={checked} disabled={locked || insufficient} onPress={() => p.onPaymentMethod?.(method)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, opacity: insufficient ? 0.55 : 1 }}>
-                {checked ? <CircleCheck size={18} color="#F33055" /> : <Circle size={18} color={colors.muted} />}<View style={{ flex: 1, gap: 4 }}><Text style={{ fontSize: 13, color: colors.text }}>{method === 'COD' ? 'Thanh toán khi nhận hàng (COD)' : `Ví người dùng · ${p.walletBalance === undefined ? 'Chưa tải số dư' : money(p.walletBalance)}`}</Text>{insufficient && <Text style={{ color: colors.muted, fontSize: 12 }}>Ví cần đủ số dư thanh toán toàn bộ đơn.</Text>}</View>
+                {checked ? <CircleCheck size={18} color="#F33055" /> : <Circle size={18} color={colors.muted} />}<View style={{ flex: 1, gap: 4 }}><Text style={{ fontSize: 13, color: colors.text }}>{method === 'PAYOS' ? 'Quét mã QR' : method === 'COD' ? 'Thanh toán khi nhận hàng (COD)' : `Ví người dùng · ${p.walletBalance === undefined ? 'Chưa tải số dư' : money(p.walletBalance)}`}</Text>{method === 'PAYOS' && !p.payOsAvailable && <Text style={{ color: colors.muted, fontSize: 12 }}>Thanh toán QR hiện chưa khả dụng.</Text>}{insufficient && method === 'WALLET' && <Text style={{ color: colors.muted, fontSize: 12 }}>Ví cần đủ số dư thanh toán toàn bộ đơn.</Text>}</View>
               </Pressable>;
             })}</View>}
           </OptionRow>
@@ -138,7 +138,7 @@ export function CheckoutView(p: CheckoutViewProps) {
           <Amount label="Phí vận chuyển" value={p.preview?.shippingFee} /><Amount label="Giảm phí vận chuyển" value={p.preview?.shippingDiscountAmount ?? 0} discount />
         </View>
         <View style={[line, { paddingTop: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }]}><Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>Tổng thanh toán</Text><Text style={{ color: '#F33055', fontSize: 21, fontWeight: '700' }}>{p.preview ? money(p.preview.totalAmount) : '—'}</Text></View>
-        {!p.hideSubmitButton && <CheckoutOrderButton busy={p.busy} disabled={!!orderDisabled} onOrder={p.onOrder} />}
+        {!p.hideSubmitButton && <CheckoutOrderButton paymentMethod={p.paymentMethod} busy={p.busy} disabled={!!orderDisabled} onOrder={p.onOrder} />}
       </View>
     </View>
   </View>;

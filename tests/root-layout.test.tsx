@@ -18,6 +18,7 @@ vi.mock('react-native', () => {
 });
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaProvider: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }));
+vi.mock('../src/components/system-error/SystemErrorScreen', () => ({ SystemErrorBoundary: () => null }));
 vi.mock('@tanstack/react-query', () => ({ QueryClientProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>, focusManager: { setFocused: vi.fn() } }));
 vi.mock('../src/stores/auth', () => ({ queryClient: {}, useAuth: Object.assign((select: (auth: typeof state.auth) => unknown) => select(state.auth), { getState: () => state.auth }) }));
 vi.mock('../src/components/common/ui', () => ({ Button: ({ title }: { title: string }) => <button>{title}</button> }));

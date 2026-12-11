@@ -53,3 +53,5 @@ function SessionGate({ children }: { children: ReactNode }) {
   if (!user && restoreError) return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 14, backgroundColor: colors.background }}><Text accessibilityRole="header" style={{ color: colors.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>Chưa thể khôi phục phiên đăng nhập</Text><Text accessibilityRole="alert" style={{ color: colors.muted, fontSize: 14, lineHeight: 22, textAlign: 'center', maxWidth: 400 }}>{errorMessage(restoreError)}</Text><Button title="Kết nối lại" onPress={() => void restore()} /></View>;
   return <>{children}<FloatingActions /></>;
 }
+
+export { SystemErrorBoundary as ErrorBoundary } from '../src/components/system-error/SystemErrorScreen';

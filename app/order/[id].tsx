@@ -33,6 +33,7 @@ export default function OrderDetail() {
         canReturn={returnWindow.canReturn} canComplain={returnWindow.canComplain} returnDeadline={returnWindow.data?.returnDeadline} hasReturnRequest={returnWindow.data?.hasReturnRequest}
         onCancel={() => { if (!cancel.isPending && !query.isFetching) { cancel.reset(); setCancelOpen(true); } }}
         onRefund={() => router.push({ pathname: '/refund/[id]', params: { id } })}
+        onPay={() => router.push({ pathname: '/payment', params: { orderId: id } })}
         onReview={setReviewingItem}
         onStore={slug => router.push({ pathname: '/dai-ly/[slug]', params: { slug } })} />}
     </>}
