@@ -13,6 +13,11 @@ const now = Date.parse('2026-12-10T10:00:00Z');
 const session = (overrides: Partial<PayOsCheckout> = {}): PayOsCheckout => ({ orderId: 'order', checkoutGroupId: 'group', orderCode: 123, amount: 200000, amountReceived: 0, status: 'PENDING', checkoutUrl: 'https://pay.payos.vn/web/link', qrCode: 'authenticated-bank-qr', bankBin: '970422', accountNumber: '123456', accountName: 'CUA HANG', description: 'BCA123456', expiresAt: new Date(now + 900000).toISOString(), canPay: true, orders: [{ id: 'a', orderCode: 'BCA-A', amount: 100000, paymentStatus: 'PENDING', orderStatus: 'PENDING' }, { id: 'b', orderCode: 'BCA-B', amount: 100000, paymentStatus: 'PENDING', orderStatus: 'PENDING' }], ...overrides });
 const render = (data: PayOsCheckout, error?: unknown) => renderToStaticMarkup(<PayOsPaymentView now={now} data={data} error={error} onRefresh={vi.fn()} onOpen={vi.fn()} onOrders={vi.fn()} onCopy={vi.fn()} />);
 beforeEach(() => { vi.clearAllMocks();state.qr.mockReturnValue('<svg/>'); });
+it('keeps expired partial receipts visible with pending and completed wallet refund amounts',()=>{
+  const html=render(session({amountReceived:30000,status:'CANCELLED',canPay:false,expiresAt:new Date(now-1000).toISOString(),pendingRefundAmount:20000,refundedUnallocatedAmount:10000}));
+  expect(html).toContain('30.000 VNĐ');expect(html).toContain('20.000 VNĐ');expect(html).toContain('10.000 VNĐ');
+  expect(html).toContain('Chờ xử lý hoàn vào ví');expect(html).toContain('Đã hoàn tiền chưa phân bổ vào ví');expect(html).not.toContain('Còn thiếu');expect(state.qr).not.toHaveBeenCalled();
+});
 it('renders one provider QR and combined total within a 320px screen', () => {
   const html = render(session());expect(html).toContain('200.000 VNĐ');expect(html).not.toContain('2 đơn hàng');expect(html).toContain('15:00');
   expect(state.qr).toHaveBeenCalledWith(expect.objectContaining({ text: 'authenticated-bank-qr' }));expect(html).toContain('width="192"');

@@ -4,6 +4,7 @@ export type PayOsCheckout = {
   orderId: string; checkoutGroupId: string; orderCode: number; amount: number; amountReceived: number;
   status: string; checkoutUrl: string; qrCode: string; bankBin: string; accountNumber: string; accountName: string;
   description: string; expiresAt: string; canPay: boolean;
+  pendingRefundAmount?: number; refundedUnallocatedAmount?: number;
   orders: { id: string; orderCode: string; amount: number; paymentStatus: string; orderStatus: string }[];
 };
 

@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import RootLayout from '../app/_layout';
 
 const state = vi.hoisted(() => ({
+  retry: undefined as (() => void) | undefined,
   auth: { ready: false, restoring: false, user: null as { id: string; accountId: string } | null, restoreError: null as unknown, restore: vi.fn() },
 }));
 vi.mock('expo-router', () => ({
@@ -18,7 +19,10 @@ vi.mock('react-native', () => {
 });
 vi.mock('react-native-safe-area-context', () => ({ SafeAreaProvider: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }));
-vi.mock('../src/components/system-error/SystemErrorScreen', () => ({ SystemErrorBoundary: () => null }));
+vi.mock('../src/components/system-error/SystemErrorScreen', () => ({
+  SystemErrorBoundary: () => null,
+  SystemErrorScreen: ({ onRetry }: { onRetry: () => void }) => { state.retry = onRetry; return <section>Trang báo lỗi chung</section>; },
+}));
 vi.mock('@tanstack/react-query', () => ({ QueryClientProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>, focusManager: { setFocused: vi.fn() } }));
 vi.mock('../src/stores/auth', () => ({ queryClient: {}, useAuth: Object.assign((select: (auth: typeof state.auth) => unknown) => select(state.auth), { getState: () => state.auth }) }));
 vi.mock('../src/components/common/ui', () => ({ Button: ({ title }: { title: string }) => <button>{title}</button> }));
@@ -42,13 +46,22 @@ it.each(['initial', 'restoring', 'error', 'retry'] as const)('keeps the root nav
   expect(html).toContain('data-navigator="mounted"');
   expect(html).not.toContain('Route content');
   expect(html).not.toContain('Floating actions');
-  expect(html).toContain(phase === 'error' ? 'Kết nối lại' : 'Đang khôi phục phiên đăng nhập');
+  expect(html).toContain(phase === 'error' ? 'Trang báo lỗi chung' : 'Đang khôi phục phiên đăng nhập');
 });
 
 it.each([null, { id: 'user', accountId: 'account' }])('renders routes after session restoration for guest/user %j', user => {
   Object.assign(state.auth, { ready: true, user });
   expect(renderToStaticMarkup(<RootLayout />)).toContain('Route content');
   expect(renderToStaticMarkup(<RootLayout />)).toContain('Floating actions');
+});
+
+it('retries session restoration from the shared error screen', () => {
+  Object.assign(state.auth, { ready: true, restoreError: new Error('private server details') });
+  const html = renderToStaticMarkup(<RootLayout />);
+  expect(html).not.toContain('private server details');
+  expect(state.retry).toBe(state.auth.restore);
+  state.retry!();
+  expect(state.auth.restore).toHaveBeenCalledOnce();
 });
 
 it('keeps routes available while recovering an existing signed-in session', () => {

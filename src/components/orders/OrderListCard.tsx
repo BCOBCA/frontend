@@ -9,6 +9,7 @@ import type { OrderItem, OrderSummary } from '../../types/api';
 
 type Props = { returnAction?: ReactNode; order: OrderSummary; busy?: boolean; copied?: boolean; onCopy: () => void; onDetails: () => void; onCancel: () => void; onReview: () => void; onBuyAgain: () => void; onStore: (slug: string) => void };
 const tones: Record<string, { color: string; background: string; Icon: LucideIcon }> = {
+  DELIVERY_FAILED: { color: '#A33131', background: '#FFF0EF', Icon: CircleX },
   PENDING: { color: '#B94B00', background: '#FFF2E5', Icon: Clock3 },
   CONFIRMED: { color: '#9A6000', background: '#FFF6DD', Icon: Package },
   READY: { color: '#9A6000', background: '#FFF6DD', Icon: Package },

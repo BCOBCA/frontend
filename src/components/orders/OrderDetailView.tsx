@@ -14,7 +14,7 @@ type Props = { order: Order; busy?: boolean; refreshing?: boolean; canReturn?: b
 const shipmentStatusLabels: Record<string, string> = { ...ghnStatusLabels, DELIVERED: 'Đã giao hàng', CANCELLED: 'Đã hủy vận đơn', SHIPPING: 'Đang giao', SHIPPED: 'Đã bàn giao vận chuyển', CREATED: 'Đã tạo vận đơn', IN_TRANSIT: 'Đang vận chuyển' };
 const card: ViewStyle = { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: '#EEEEF3', boxShadow: '0 3px 14px rgba(35,37,53,0.025)' };
 const divider: ViewStyle = { borderTopWidth: 1, borderTopColor: '#EEEEF3' };
-const bannerTitles: Record<string, string> = { AWAITING_PAYMENT: 'Chưa hoàn tất đặt hàng', PENDING: 'Đặt hàng thành công!', CONFIRMED: 'Đơn hàng đã được xác nhận', READY: 'Đơn hàng sẵn sàng giao', SHIPPING: 'Đơn hàng đang được giao', DELIVERED: 'Đơn hàng đã hoàn thành', COMPLETED: 'Đơn hàng đã hoàn thành', RETURNED: 'Vận chuyển đã hoàn hàng về shop', CANCELLED: 'Đơn hàng đã hủy', REFUNDED: 'Đơn hàng đã hoàn tiền' };
+const bannerTitles: Record<string, string> = { AWAITING_PAYMENT: 'Chưa hoàn tất đặt hàng', PENDING: 'Đặt hàng thành công!', CONFIRMED: 'Đơn hàng đã được xác nhận', READY: 'Đơn hàng sẵn sàng giao', SHIPPING: 'Đơn hàng đang được giao', DELIVERED: 'Đơn hàng đã hoàn thành', COMPLETED: 'Đơn hàng đã hoàn thành', DELIVERY_FAILED: 'Giao thất bại do sự cố', RETURNED: 'Vận chuyển đã hoàn hàng về shop', CANCELLED: 'Đơn hàng đã hủy', REFUNDED: 'Đơn hàng đã hoàn tiền' };
 
 function Panel({ title, Icon, children }: { title: string; Icon: LucideIcon; children: ReactNode }) {
   const compact = useWindowDimensions().width < 600;
@@ -67,7 +67,7 @@ export function OrderDetailView({ order, busy, refreshing, canReturn = false, ca
   const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const history = [...(order.history ?? [])].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   const reviewable = order.canReview ?? (order.status === 'DELIVERED' || order.status === 'COMPLETED' || order.status === 'REFUNDED' || order.shipments.some(shipment => !!shipment.deliveredAt));
-  const BannerIcon = order.status === 'CANCELLED' ? CircleX : order.status === 'REFUNDED' ? RotateCcw : CircleCheck;
+  const BannerIcon = ['CANCELLED','DELIVERY_FAILED'].includes(order.status) ? CircleX : order.status === 'REFUNDED' ? RotateCcw : CircleCheck;
   const payment = order.paymentMethod === 'COD' || !order.paymentMethod ? 'Thanh toán khi nhận hàng (COD)' : order.paymentMethod === 'WALLET' ? 'Ví người dùng' : order.paymentMethod === 'PAYOS' ? 'Quét mã QR' : order.paymentMethod;
   const paymentStatus = order.paymentStatus === 'PARTIALLY_REFUNDED' ? 'Đã hoàn tiền một phần' : order.paymentStatus === 'REFUNDED' ? 'Đã hoàn tiền' : order.paymentStatus === 'PAID' ? 'Đã thanh toán' : order.paymentStatus === 'UNPAID' ? 'Chưa thanh toán' : order.paymentStatus;
   return <View style={{ gap: 12 }}>
