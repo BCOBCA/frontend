@@ -9,6 +9,7 @@ import { canSelectCartItem } from '../src/services/cart';
 import { request } from '../src/services/api';
 import { beginPayOsCheckout, type CheckoutPaymentMethod, type PaymentCapability } from '../src/services/payos';
 import { checkoutAffiliateToken } from '../src/services/affiliate-source';
+import { userWalletSpendableBalance } from '../src/services/user-wallet';
 import { selectCheckoutVoucher } from '../src/services/checkout-vouchers';
 import { queryClient, useAuth } from '../src/stores/auth';
 import type { Address, Cart, CheckoutPreview, Order, UserWallet } from '../src/types/api';
@@ -61,10 +62,10 @@ export default function Checkout() {
     void preview.refetch();
   } });
   const resetAttempt = () => { key.current = `checkout-${Date.now()}-${Math.random().toString(36).slice(2)}`; };
-  const disabled = !recovery.isSuccess || recovery.isFetching || (paymentMethod === 'PAYOS' && (!payOsAvailable || (preview.data?.totalAmount ?? 0) <= 0)) || (paymentMethod === 'WALLET' && (!wallet.data || !!wallet.error || wallet.data.availableBalance < (preview.data?.totalAmount ?? Infinity))) || checkout.isPending || cart.isLoading || addresses.isLoading || cart.isFetching || addresses.isFetching || preview.isFetching || !!cart.error || !!addresses.error || !!checkout.error || !!preview.error || !preview.data || !selectedAddress || !cart.data?.selectedCount || !cart.data.items.some(item => item.isSelected) || cart.data.items.some(item => item.isSelected && !canSelectCartItem(item));
+  const disabled = !recovery.isSuccess || recovery.isFetching || (paymentMethod === 'PAYOS' && (!payOsAvailable || (preview.data?.totalAmount ?? 0) <= 0)) || (paymentMethod === 'WALLET' && (!wallet.data || !!wallet.error || (userWalletSpendableBalance(wallet.data) ?? 0) < (preview.data?.totalAmount ?? Infinity))) || checkout.isPending || cart.isLoading || addresses.isLoading || cart.isFetching || addresses.isFetching || preview.isFetching || !!cart.error || !!addresses.error || !!checkout.error || !!preview.error || !preview.data || !selectedAddress || !cart.data?.selectedCount || !cart.data.items.some(item => item.isSelected) || cart.data.items.some(item => item.isSelected && !canSelectCartItem(item));
   return <Page title="Thanh toán" back bodyStyle={{ paddingHorizontal: width < 600 ? 12 : 16, paddingTop: 12, paddingBottom: 24 }} footer={user && width < 1000 ? <CheckoutSubmitBar paymentMethod={paymentMethod} total={preview.data?.totalAmount} count={cart.data?.selectedCount ?? 0} saving={(preview.data?.discountAmount ?? 0) + (preview.data?.shippingDiscountAmount ?? 0)} disabled={disabled} busy={checkout.isPending} onOrder={() => checkout.mutate()} /> : undefined}>
     {!user ? <LoginNotice /> : <CheckoutView cart={cart.data} addresses={addresses.data ?? []} addressId={selectedAddress?.id ?? ''} preview={preview.data}
-      paymentMethod={paymentMethod} payOsAvailable={payOsAvailable} walletBalance={wallet.error ? undefined : wallet.data?.availableBalance} onPaymentMethod={value => { setPaymentMethod(value); resetAttempt(); }} automaticVouchers={voucherCodes === null} note={note} busy={checkout.isPending} hideSubmitButton={width < 1000}
+      paymentMethod={paymentMethod} payOsAvailable={payOsAvailable} walletBalance={wallet.error ? undefined : userWalletSpendableBalance(wallet.data)} onPaymentMethod={value => { setPaymentMethod(value); resetAttempt(); }} automaticVouchers={voucherCodes === null} note={note} busy={checkout.isPending} hideSubmitButton={width < 1000}
       loading={recovery.isPending || recovery.isFetching || cart.isLoading || addresses.isLoading} refreshing={cart.isFetching || addresses.isFetching} previewLoading={preview.isFetching}
       error={recovery.error || cart.error || addresses.error || checkout.error} previewError={preview.error}
       onAddress={id => { setAddressId(id); resetAttempt(); }} onAddAddress={() => router.push('/address/new')} onCart={() => router.push('/cart')}

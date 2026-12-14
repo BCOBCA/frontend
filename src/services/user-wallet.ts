@@ -1,5 +1,9 @@
 export type AffiliateTransferAttempt = { key: string; amount: number };
 
+export function userWalletSpendableBalance(wallet?: { availableBalance: number; debtBalance: number }) {
+  return wallet ? Math.max(0, (Math.round(wallet.availableBalance * 100) - Math.round(wallet.debtBalance * 100)) / 100) : undefined;
+}
+
 export function createAffiliateTransferAttempt(amount: number): AffiliateTransferAttempt {
   return { key: `transfer-${Date.now()}-${Math.random().toString(36).slice(2)}`, amount };
 }

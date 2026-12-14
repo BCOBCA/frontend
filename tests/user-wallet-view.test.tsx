@@ -32,3 +32,11 @@ it('filters incoming and outgoing money in one history and paginates the same li
   state.actions['Trang lịch sử trước'](); state.actions['Trang lịch sử sau'](); expect(p.onPage.mock.calls).toEqual([[1], [3]]);
   expect(html).toContain('Trang 2 / 3'); expect(html).not.toContain('Lịch sử yêu cầu rút tiền');
 });
+it('shows spendable balance separately from the wallet balance and affiliate recovery reserve', () => {
+  const p = overview(), owing = { ...wallet, debtBalance: 100000 };
+  const html = renderToStaticMarkup(<UserWalletOverviewView {...p} wallet={owing} />);
+  expect(html).toContain('25.000 VNĐ'); expect(html).toContain('125.000 VNĐ');
+  expect(html).toContain('Giữ để thu hồi hoa hồng'); expect(html).toContain('100.000 VNĐ');
+  const hidden = renderToStaticMarkup(<UserWalletOverviewView {...p} wallet={owing} hidden />);
+  expect(hidden).not.toContain('100.000 VNĐ'); expect(hidden).not.toContain('25.000 VNĐ');
+});

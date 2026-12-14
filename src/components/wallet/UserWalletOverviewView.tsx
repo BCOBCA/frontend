@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { ArrowDownToLine, ChevronRight, Eye, EyeOff, History, Info, Wallet } from 'lucide-react-native';
 import { AffiliateWalletArt } from '../affiliate/AffiliateDashboardArt';
 import { withdrawalMoney } from '../affiliate/withdrawal';
+import { userWalletSpendableBalance } from '../../services/user-wallet';
 import { Status } from '../common/ui';
 import { UserWalletActivityList } from './UserWalletActivityList';
 import type { UserWalletActivity } from './user-wallet-history';
@@ -25,7 +26,7 @@ export function UserWalletOverviewView(p: UserWalletOverviewViewProps) {
           <View pointerEvents="none" style={{ position: 'absolute', right: 6, bottom: -9, width: width < 600 ? 136 : 186, height: width < 600 ? 143 : 172 }}><AffiliateWalletArt /></View>
           <View style={{ maxWidth: '75%', gap: 7 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={s.heroLabel}>Số dư khả dụng</Text><Pressable accessibilityRole="button" accessibilityLabel={p.hidden ? 'Hiện số dư ví' : 'Ẩn số dư ví'} accessibilityState={{ expanded: !p.hidden }} onPress={p.onToggleBalance} hitSlop={8} style={{ width: 30, height: 30, justifyContent: 'center', alignItems: 'center' }}>{p.hidden ? <EyeOff size={18} color="#FFFFFF" /> : <Eye size={18} color="#FFFFFF" />}</Pressable></View>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={s.heroAmount}>{value(p.wallet?.availableBalance)}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={s.heroAmount}>{value(userWalletSpendableBalance(p.wallet))}</Text>
             <Text style={s.heroCaption}>Sử dụng số dư để thanh toán đơn hàng.</Text>
           </View>
         </View>
@@ -42,7 +43,8 @@ export function UserWalletOverviewView(p: UserWalletOverviewViewProps) {
       <View style={{ width: wide ? 320 : undefined, gap: 18 }}>
         <View style={[s.card, { minHeight: wide ? 192 : undefined }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 15 }}><Wallet size={21} color={colors.primary} /><Text accessibilityRole="header" style={s.cardTitle}>Tổng quan ví</Text></View>
-          <View style={[s.between, { backgroundColor: '#F6F7FA', borderRadius: 9, padding: 12 }]}><Text style={s.summaryLabel}>Số dư khả dụng</Text><Text style={s.summaryValue}>{value(p.wallet?.availableBalance)}</Text></View>
+          <View style={[s.between, { backgroundColor: '#F6F7FA', borderRadius: 9, padding: 12 }]}><Text style={s.summaryLabel}>Số dư ví</Text><Text style={s.summaryValue}>{value(p.wallet?.availableBalance)}</Text></View>
+          {!!p.wallet?.debtBalance && <View style={[s.between, { paddingHorizontal: 12, paddingTop: 12 }]}><Text style={s.summaryLabel}>Giữ để thu hồi hoa hồng</Text><Text style={s.summaryValue}>{value(Math.min(p.wallet.availableBalance, p.wallet.debtBalance))}</Text></View>}
           <View style={[s.between, { paddingHorizontal: 12, paddingVertical: 15 }]}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Text style={s.summaryLabel}>Đang chờ xử lý</Text><Pressable accessibilityRole="button" accessibilityLabel="Giải thích tiền đang chờ xử lý" accessibilityState={{ expanded: p.showPendingInfo }} onPress={p.onPendingInfo} hitSlop={8}><Info size={14} color={colors.muted} /></Pressable></View><Text style={s.summaryValue}>{value(p.wallet?.pendingBalance)}</Text></View>
           {p.showPendingInfo && <Text style={s.caption}>Tiền đang được giữ cho các yêu cầu rút chờ duyệt hoặc chờ chuyển khoản. Khoản này đã tách khỏi số dư khả dụng.</Text>}
         </View>

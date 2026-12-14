@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, it, vi } from 'vitest';
 import WithdrawalScreen, { WithdrawalForm } from '../src/screens/WithdrawalScreen';
 import type { WithdrawalRequestViewProps } from '../src/components/affiliate/WithdrawalRequestView';
-import type { WithdrawalAttempt } from '../src/components/affiliate/withdrawal';
+import { withdrawalQuote, type WithdrawalAttempt } from '../src/components/affiliate/withdrawal';
 type Mutation = { mutationFn: (value: never) => Promise<unknown>; onError?: (error: unknown) => void; onSettled?: () => void; onSuccess?: (result: unknown, value: never) => void };
 const state = vi.hoisted(() => ({ user: { id: 'me' } as { id: string } | null, request: vi.fn(), queryOptions: [] as { queryKey: unknown[]; queryFn: () => Promise<unknown> }[], mutations: [] as Mutation[], mutate: [vi.fn(), vi.fn()], refetch: vi.fn(), invalidate: vi.fn(), setData: vi.fn(), props: null as WithdrawalRequestViewProps | null, banks: [{ id: 'bank-me', bankName: 'My bank', accountNumber: '****1234', accountHolder: 'MY NAME' }] }));
 vi.mock('react-native', () => ({ View: 'div', Text: 'span', StyleSheet: { create: (v: unknown) => v } }));
@@ -12,7 +12,7 @@ vi.mock('../src/stores/auth', () => ({ useAuth: (select: (v: { user: typeof stat
 vi.mock('../src/services/api', () => ({ request: state.request }));
 vi.mock('../src/components/common/ui', () => ({ Page: ({ children }: { children: React.ReactNode }) => <main>{children}</main>, LoginNotice: () => <p>Login required</p>, Button: () => null, Status: () => null }));
 vi.mock('../src/components/affiliate/WithdrawalRequestView', () => ({ WithdrawalRequestView: (props: WithdrawalRequestViewProps) => { state.props = props; return <p>Withdrawal form</p>; } }));
-vi.mock('../src/components/affiliate/withdrawal', async importOriginal => ({ ...await importOriginal<typeof import('../src/components/affiliate/withdrawal')>(), withdrawalQuote: () => ({ amount: 50000, fee: 5000, net: 45000, withdrawable: 100000, error: null }) }));
+vi.mock('../src/components/affiliate/withdrawal', async importOriginal => ({ ...await importOriginal<typeof import('../src/components/affiliate/withdrawal')>(), withdrawalQuote: vi.fn(() => ({ amount: 50000, fee: 5000, net: 45000, withdrawable: 100000, error: null })) }));
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: state.invalidate, setQueryData: state.setData }), useQuery: (options: typeof state.queryOptions[number]) => { state.queryOptions.push(options); return { data: options.queryKey[0] === 'affiliate-bank-accounts' ? state.banks : options.queryKey[0] === 'withdrawal-settings' ? { feeAmount: 5000, minimumAmount: 50000, maximumAmount: 50000000, revision: 'reviewed-revision' } : { availableBalance: 100000, debtBalance: 0 }, error: null, isLoading: false, isFetching: false, refetch: state.refetch }; }, useMutation: (options: Mutation) => { const index = state.mutations.length; state.mutations.push(options); return { mutate: state.mutate[index], isPending: false, reset: vi.fn() }; } }));
 beforeEach(() => { vi.clearAllMocks(); state.mutations = []; state.queryOptions = []; state.user = { id: 'me' }; state.banks = [{ id: 'bank-me', bankName: 'My bank', accountNumber: '****1234', accountHolder: 'MY NAME' }]; });
 it('does not load private data or show a withdrawal form for guests', () => {
@@ -20,6 +20,7 @@ it('does not load private data or show a withdrawal form for guests', () => {
 });
 it('scopes wallet/banks by account and prevents a double submission', async () => {
   renderToStaticMarkup(<WithdrawalForm userId="me" />);
+  expect(withdrawalQuote).toHaveBeenCalledWith('', expect.objectContaining({ availableBalance: 100000 }), expect.objectContaining({ revision: 'reviewed-revision' }), 'user-wallet');
   expect(state.queryOptions.map(q => q.queryKey)).toEqual([['user-wallet', 'me'], ['withdrawal-settings'], ['affiliate-bank-accounts', 'me']]);
   state.props!.onSubmit(); state.props!.onSubmit(); expect(state.mutate[1]).toHaveBeenCalledTimes(1);
   const attempt = state.mutate[1].mock.calls[0][0] as WithdrawalAttempt;

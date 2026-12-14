@@ -41,3 +41,11 @@ it('only claims a free fee when the loaded configuration says zero', () => {
   expect(missing).not.toContain('Miễn phí'); expect(state.disabled['Gửi yêu cầu rút tiền']).toBe(true);
   const free = { ...settings, feeAmount: 0 }; expect(renderToStaticMarkup(<WithdrawalRequestView {...p} settings={free} quote={withdrawalQuote('50000', wallet, free)} />)).toContain('Miễn phí');
 });
+it('explains held affiliate recovery funds and withdraws only the surplus', () => {
+  const p = props(), owing = { ...wallet, availableBalance: 150000, debtBalance: 100000 };
+  const html = renderToStaticMarkup(<WithdrawalRequestView {...p} wallet={owing} quote={withdrawalQuote('50000', owing, settings, 'user-wallet')} />);
+  expect(html).toContain('Đang giữ để thu hồi hoa hồng: 100.000 VNĐ');
+  expect(html).toContain('50.000 VNĐ');
+  expect(state.disabled['Rút toàn bộ']).toBe(false);
+  state.actions['Rút toàn bộ'](); expect(p.onAmount).toHaveBeenCalledWith('50000');
+});

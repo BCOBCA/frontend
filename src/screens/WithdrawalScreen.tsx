@@ -29,7 +29,7 @@ export function WithdrawalForm({ userId }: { userId: string }) {
   const settings = useQuery({ queryKey: ['withdrawal-settings'], queryFn: () => request<WithdrawalSettings>('GET', '/wallet/withdrawal-settings') });
   const banks = useQuery({ queryKey: ['affiliate-bank-accounts', userId], queryFn: () => request<AffiliateBankAccount[]>('GET', '/wallet/bank-accounts') });
   const selected = banks.data?.find(bank => bank.id === bankId) ?? banks.data?.[0];
-  const quote = withdrawalQuote(amount, wallet.data, settings.data);
+  const quote = withdrawalQuote(amount, wallet.data, settings.data, 'user-wallet');
   const refresh = () => { void wallet.refetch(); void settings.refetch(); void banks.refetch(); };
   const saveBank = useMutation({ mutationFn: (value: BankDetails) => request<AffiliateBankAccount>('POST', '/wallet/bank-accounts', value), retry: false, onSuccess: bank => {
     client.setQueryData<AffiliateBankAccount[]>(['affiliate-bank-accounts', userId], previous => [...(previous ?? []), bank]);

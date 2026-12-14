@@ -29,3 +29,10 @@ it('creates a retryable attempt with the reviewed revision and immutable fee sna
   expect(withdrawalResultUnknown({ isAxiosError: true, response: { status: 409 } })).toBe(false);
   expect(withdrawalResultUnknown({ isAxiosError: true, response: { status: 500 } })).toBe(true);
 });
+it('allows user-wallet withdrawals only above the affiliate debt reserve without changing affiliate rules', () => {
+  const owing = { availableBalance: 150000, debtBalance: 100000 };
+  expect(withdrawalQuote('50000', owing, settings, 'user-wallet')).toMatchObject({ withdrawable: 50000, error: null });
+  expect(withdrawalQuote('50001', owing, settings, 'user-wallet').error).toContain('không đủ');
+  expect(withdrawalQuote('50000', owing, settings).withdrawable).toBe(0);
+  expect(withdrawalQuote('50000', { availableBalance: 50000, debtBalance: 100000 }, settings, 'user-wallet').withdrawable).toBe(0);
+});

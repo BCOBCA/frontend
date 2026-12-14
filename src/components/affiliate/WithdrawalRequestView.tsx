@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Building2, Check, Circle, CircleHelp, ClipboardList, Coins, PlusCircle, Send, Wallet } from 'lucide-react-native';
 import { colors } from '../../theme';
 import type { UserWallet } from '../../types/api';
+import { userWalletSpendableBalance } from '../../services/user-wallet';
 import { WithdrawalBankForm } from './WithdrawalBankForm';
 import { BankLogo } from '../wallet/BankLogo';
 import { withdrawalMoney, type AffiliateBankAccount, type BankDetails, type WithdrawalSettings, type withdrawalQuote } from './withdrawal';
@@ -21,18 +22,18 @@ export function WithdrawalRequestView(p: WithdrawalRequestViewProps) {
   return <View style={{ gap: 12 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 10, padding: 11, backgroundColor: '#FFF3F5', backgroundImage: 'linear-gradient(110deg, #FFF0F3, #FFF9FA)' }}>
       <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'white' }}><Wallet size={22} color={colors.primary} strokeWidth={1.7} /></View>
-      <View style={{ flex: 1, minWidth: 0, gap: 5 }}><Text style={s.small}>Số dư khả dụng</Text><Text style={[s.balance, { color: colors.primary }]}>{p.wallet ? withdrawalMoney(p.wallet.availableBalance) : '—'}</Text></View>
+      <View style={{ flex: 1, minWidth: 0, gap: 5 }}><Text style={s.small}>Số dư khả dụng</Text><Text style={[s.balance, { color: colors.primary }]}>{p.wallet ? withdrawalMoney(userWalletSpendableBalance(p.wallet) ?? 0) : '—'}</Text></View>
       <View style={{ width: 1, height: 40, backgroundColor: '#ECDDE1' }} />
       <View style={{ flex: 1, minWidth: 0, gap: 5 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Text style={[s.small, { flexShrink: 1 }]}>Số tiền có thể rút</Text><Pressable accessibilityRole="button" accessibilityLabel="Giải thích số tiền có thể rút" accessibilityState={{ expanded: explainBalance }} onPress={() => setExplainBalance(!explainBalance)} hitSlop={8}><CircleHelp size={14} color={colors.muted} /></Pressable></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}><Text style={s.balance}>{p.quote.withdrawable === null ? '—' : withdrawalMoney(p.quote.withdrawable)}</Text><Pressable accessibilityRole="button" accessibilityLabel="Rút toàn bộ" accessibilityState={{ disabled: allDisabled }} disabled={allDisabled} onPress={() => { if (!allDisabled) p.onAmount(String(allAmount)); }} style={({ pressed }) => ({ minHeight: 30, justifyContent: 'center', opacity: allDisabled ? 0.4 : pressed ? 0.65 : 1 })}><Text style={{ color: colors.primary, fontSize: 11, fontWeight: '600' }}>Rút toàn bộ</Text></Pressable></View></View>
     </View>
     <Text style={s.note}>Đang giữ cho yêu cầu rút tiền: {p.wallet ? withdrawalMoney(p.wallet.pendingBalance) : '—'}. Khoản này đã được trừ khỏi số dư khả dụng và sẽ được trả lại ví nếu yêu cầu bị từ chối.</Text>
     {explainBalance && <Text style={s.note}>Số tiền có thể rút phụ thuộc số dư khả dụng, giới hạn mỗi lần rút và công nợ cần cấn trừ. Phí được trừ vào số tiền bạn yêu cầu.</Text>}
-    {!!p.wallet?.debtBalance && <Text accessibilityRole="alert" style={s.error}>{p.quote.error}</Text>}
+    {!!p.wallet?.debtBalance && <Text style={s.note}>Đang giữ để thu hồi hoa hồng: {withdrawalMoney(Math.min(p.wallet.availableBalance, p.wallet.debtBalance))}. Bạn có thể rút phần số dư còn lại.</Text>}
     <View style={{ gap: 8 }}>
       <View style={s.heading}><Coins size={21} color={colors.primary} /><Text accessibilityRole="header" aria-level={2} style={s.title}>Số tiền rút</Text></View>
       <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#D8D8E3', borderRadius: 9, paddingHorizontal: 12 }}><TextInput accessibilityLabel="Số tiền rút" placeholder="Nhập số tiền muốn rút" placeholderTextColor={colors.muted} value={p.amount} onChangeText={p.onAmount} editable={!p.disabled} inputMode="numeric" keyboardType="number-pad" maxLength={16} style={{ flex: 1, minWidth: 0, height: 40, color: colors.text, fontSize: 13 }} /><Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>VNĐ</Text></View>
       <Text style={s.note}>{p.settings ? `Tối thiểu: ${withdrawalMoney(p.settings.minimumAmount)}  |  Tối đa: ${withdrawalMoney(p.settings.maximumAmount)} mỗi lần` : 'Đang tải giới hạn rút tiền...'}</Text>
-      {!!p.amount && !!p.quote.error && !p.wallet?.debtBalance && <Text accessibilityRole="alert" style={s.error}>{p.quote.error}</Text>}
+      {!!p.amount && !!p.quote.error && <Text accessibilityRole="alert" style={s.error}>{p.quote.error}</Text>}
     </View>
     <View style={{ gap: 8 }}>
       <View style={s.heading}><Building2 size={22} color={colors.primary} /><Text accessibilityRole="header" aria-level={2} style={s.title}>Chọn ngân hàng thụ hưởng</Text></View>

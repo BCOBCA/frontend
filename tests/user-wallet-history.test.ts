@@ -18,3 +18,8 @@ it('distinguishes pending withdrawal, actual paid net and refunded reservations'
 it('identifies affiliate receipts accurately rather than inventing referral cash rewards', () => {
   expect(userWalletActivity({ ...entry, type: 'AFFILIATE_TRANSFER_CREDIT' }).title).toBe('Nhận tiền từ ví Affiliate');
 });
+it('labels recovered affiliate funds as an outgoing recovery rather than a customer refund', () => {
+  expect(userWalletActivity({ ...entry, type: 'AFFILIATE_RECOVERY_DEBIT', direction: 'OUT', amount: -100000 })).toMatchObject({
+    title: 'Thu hồi hoa hồng Affiliate', amount: '-100.000 VNĐ', incoming: false, icon: 'affiliate',
+  });
+});
