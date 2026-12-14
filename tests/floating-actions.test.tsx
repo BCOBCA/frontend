@@ -30,13 +30,23 @@ it('dismisses the support popover by backdrop and platform Back/Escape', () => {
   const close = vi.fn(); renderToStaticMarkup(<SupportPopover bottom={120} onClose={close} onSelect={vi.fn()} />);
   state.actions['Đóng hỗ trợ'](); state.close(); expect(close).toHaveBeenCalledTimes(2);
 });
-it('uses the same real URL for QR, copy and sharing and disables unavailable short links', async () => {
+it('hides link selectors and the URL field while keeping QR, copy and sharing consistent', async () => {
   const url = 'https://bca.example/product/42';
-  renderToStaticMarkup(<SharePopup url={url} onClose={vi.fn()} />);
+  const html = renderToStaticMarkup(<SharePopup url={url} onClose={vi.fn()} />);
   expect(state.encode).toHaveBeenCalledWith(expect.objectContaining({ bcid: 'qrcode', text: url }));
-  expect(state.disabled['Link rút gọn']).toBe(true);
+  expect(html).not.toContain('Link rút gọn');
+  expect(html).not.toContain('Link gốc');
+  expect(html).not.toContain(url);
+  expect(state.actions['Sao chép đường dẫn']).toBeUndefined();
   await state.actions['Copy link'](); expect(state.copy).toHaveBeenCalledWith(url);
   await state.actions['Chia sẻ ngay'](); expect(state.share).toHaveBeenCalledWith({ message: url, url });
+});
+it('automatically uses an available short URL for QR, copying and sharing', async () => {
+  const shortUrl = 'https://bca.example/s/42';
+  renderToStaticMarkup(<SharePopup url="https://bca.example/product/42" shortUrl={shortUrl} onClose={vi.fn()} />);
+  expect(state.encode).toHaveBeenCalledWith(expect.objectContaining({ text: shortUrl }));
+  await state.actions['Copy link'](); expect(state.copy).toHaveBeenCalledWith(shortUrl);
+  await state.actions['Chia sẻ ngay'](); expect(state.share).toHaveBeenCalledWith({ message: shortUrl, url: shortUrl });
 });
 it('dismisses sharing with the close button and platform Back/Escape', () => {
   const close = vi.fn(); renderToStaticMarkup(<SharePopup url="https://bca.example/" onClose={close} />);

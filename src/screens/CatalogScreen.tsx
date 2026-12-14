@@ -50,18 +50,17 @@ export default function CatalogScreen({ home = false }: { home?: boolean }) {
   return <PageView>
     {home && <>
       <Status loading={banners.isLoading} error={banners.error} retry={() => void banners.refetch()} />
-      {banners.data?.length ? <BannerCarousel key={banners.data.map(banner => banner.id).join('|')} banners={banners.data} width={width} /> : !banners.isLoading && !banners.error && <Empty text="Chưa có nội dung nổi bật" />}
+      {!!banners.data?.length && <BannerCarousel key={banners.data.map(banner => banner.id).join('|')} banners={banners.data} width={width} />}
       <ScrollView horizontal contentContainerStyle={{ gap: 12, padding: 12, minWidth: '100%', justifyContent: 'space-around', backgroundColor: colors.surface }} showsHorizontalScrollIndicator>
         {shortcuts.map(({ label, Icon, href }) => <Pressable accessibilityRole="button" accessibilityLabel={label} key={label} onPress={() => router.push(href)} style={{ alignItems: 'center', gap: 6, minWidth: 80, minHeight: 64 }}><View style={{ padding: 11, borderRadius: 24, backgroundColor: colors.primary }}><Icon size={22} color={colors.surface} /></View><Text style={{ color: colors.primary, fontSize: 14 }}>{label}</Text></Pressable>)}
       </ScrollView>
-      <Section title="Thương hiệu" action="Xem tất cả" onPress={() => router.push('/brands')} />
     </>}
     {home && <><Status loading={brands.isLoading} error={brands.error} retry={() => void brands.refetch()} />
-    {!!brands.data?.items.length && <View style={{ padding: 12, gap: 16 }}>
+    {!!brands.data?.items.length && <><Section title="Thương hiệu" action="Xem tất cả" onPress={() => router.push('/brands')} /><View style={{ padding: 12, gap: 16 }}>
       <BrandCoverGrid brands={brands.data.items} onSelect={item => router.push({ pathname: '/brand/[id]', params: { id: item.id } })} />
       <BrandExplorer brands={brands.data.items} selectedId={brand} onSelect={item => { setBrand(item.id); setPage(1); }} onClear={() => { setBrand(''); setPage(1); }} />
-    </View>}
-    {brands.data?.items.length === 0 && <Empty text="Chưa có thương hiệu" />}</>}
+    </View></>}
+    </>}
     {!home && <View style={{ padding: 12, gap: 16 }}>
       <Status loading={categories.isLoading} error={categories.error} retry={() => void categories.refetch()} />
       {!!categories.data?.items.length && <CategoryGrid categories={categories.data.items.filter(item => !item.parentId)} selectedId="" onSelect={categoryId => router.push(productSearchHref({ categoryId }))} />}

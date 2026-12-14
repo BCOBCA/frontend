@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Modal, Platform, Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { ChevronsRight, Copy, ExternalLink, Gift, Link2, Share2, ShoppingBasket, UserRound, X } from 'lucide-react-native';
+import { ChevronsRight, Copy, ExternalLink, Gift, Share2, ShoppingBasket, UserRound, X } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 import { toSVG } from '@bwip-js/generic';
 import { SvgXml } from 'react-native-svg';
@@ -16,10 +16,9 @@ const steps = [
 
 export function SharePopup({ url, shortUrl, onClose }: { url: string; shortUrl?: string; onClose: () => void }) {
   const { width, height } = useWindowDimensions();
-  const [short, setShort] = useState(!!shortUrl);
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
-  const selectedUrl = short && shortUrl ? shortUrl : url;
+  const selectedUrl = shortUrl || url;
   const xml = useMemo(() => toSVG({ bcid: 'qrcode', text: selectedUrl, scale: 3, padding: 4 }), [selectedUrl]);
   const compact = height < 640;
   const qrSize = Math.max(72, Math.min(224, width - 112, height - 420));
@@ -28,7 +27,7 @@ export function SharePopup({ url, shortUrl, onClose }: { url: string; shortUrl?:
     try {
       if (!await Clipboard.setStringAsync(selectedUrl)) throw new Error('clipboard');
       setMessage('Đã sao chép link.');
-    } catch { setFailed(true); setMessage('Không thể sao chép. Hãy chọn và sao chép link bên trên.'); }
+    } catch { setFailed(true); setMessage('Không thể sao chép. Vui lòng thử lại.'); }
   };
   const share = async () => {
     setMessage(''); setFailed(false);
@@ -57,13 +56,6 @@ export function SharePopup({ url, shortUrl, onClose }: { url: string; shortUrl?:
               <Text style={{ fontSize: 10, lineHeight: 14, color: red, textAlign: 'center' }}>{label}</Text>
               {index < steps.length - 1 && <View style={{ position: 'absolute', right: -7, top: 4 }}><ChevronsRight size={15} color="#FF6570" strokeWidth={1.5} aria-hidden /></View>}
             </View>)}
-          </View>
-          <View style={{ flexDirection: 'row', padding: 3, borderRadius: 8, backgroundColor: '#EEEFF4' }}>
-            {[{ label: 'Link rút gọn', value: true }, { label: 'Link gốc', value: false }].map(tab => <Pressable key={tab.label} accessibilityRole="button" accessibilityLabel={tab.label} accessibilityState={{ selected: short === tab.value, disabled: tab.value && !shortUrl }} disabled={tab.value && !shortUrl} onPress={() => { setShort(tab.value); setMessage(''); }} style={{ flex: 1, minHeight: 36, justifyContent: 'center', borderRadius: 6, backgroundColor: short === tab.value ? colors.surface : 'transparent', opacity: tab.value && !shortUrl ? 0.4 : 1 }}><Text style={{ textAlign: 'center', fontSize: 12, fontWeight: '600', color: '#55565E' }}>{tab.label}</Text></Pressable>)}
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 12, backgroundColor: '#F7F7FA', borderRadius: 8 }}>
-            <Text selectable numberOfLines={1} style={{ flex: 1, minWidth: 0, color: '#777985', fontSize: 12, lineHeight: 18, paddingVertical: 8 }}>{selectedUrl}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Sao chép đường dẫn" onPress={() => void copy()} style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Link2 size={16} color="#9698A1" /></Pressable>
           </View>
           <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 2 }}>
             <View style={{ padding: 5, borderWidth: 5, borderTopColor: '#FA524A', borderLeftColor: '#FA6348', borderRightColor: '#F8B858', borderBottomColor: '#F7CC64', borderRadius: 18, backgroundColor: 'white', boxShadow: '0 4px 12px #2525321A' }}>

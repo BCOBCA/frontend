@@ -11,11 +11,11 @@ import { queryClient, useAuth } from '../../stores/auth';
 import { styles as s } from '../../theme';
 import type { Page, Voucher } from '../../types/api';
 
-export function ShopVouchers({ storeId, limit, showTitle = true }: { storeId: string; limit?: number; showTitle?: boolean }) {
+export function ShopVouchers({ storeId, limit, showTitle = true, hideWhenEmpty = true }: { storeId: string; limit?: number; showTitle?: boolean; hideWhenEmpty?: boolean }) {
   const user = useAuth(state => state.user);
-  return <ShopVoucherContent key={`${storeId}/${user?.id ?? 'guest'}`} storeId={storeId} userId={user?.id} limit={limit} showTitle={showTitle} />;
+  return <ShopVoucherContent key={`${storeId}/${user?.id ?? 'guest'}`} storeId={storeId} userId={user?.id} limit={limit} showTitle={showTitle} hideWhenEmpty={hideWhenEmpty} />;
 }
-function ShopVoucherContent({ storeId, userId, limit, showTitle }: { storeId: string; userId?: string; limit?: number; showTitle: boolean }) {
+function ShopVoucherContent({ storeId, userId, limit, showTitle, hideWhenEmpty }: { storeId: string; userId?: string; limit?: number; showTitle: boolean; hideWhenEmpty: boolean }) {
   const { width } = useWindowDimensions();
   const [gridWidth, setGridWidth] = useState(0), [selected, setSelected] = useState<Voucher | null>(null);
   const vouchers = useInfiniteQuery({ queryKey: ['vouchers', 'shop', storeId, userId ?? 'guest'], initialPageParam: 1, staleTime: 0,
@@ -27,6 +27,7 @@ function ShopVoucherContent({ storeId, userId, limit, showTitle }: { storeId: st
   const visibleItems = limit === undefined ? items : items.slice(0, limit);
   const cardWidth = gridItemWidth(gridWidth || Math.min(width, 1180) - 24, width >= 1000 ? 4 : width >= 700 ? 3 : 2, 12);
   const receive = (voucher: Voucher) => { if (!userId) { router.push('/login'); return; } if (!voucher.claimed && !claim.isPending) claim.mutate(voucher); };
+  if (hideWhenEmpty && !vouchers.isLoading && !vouchers.error && !claim.error && items.length === 0) return null;
   return <View style={{ gap: 12 }}>
     {showTitle && <Text accessibilityRole="header" style={s.title}>Voucher của Shop</Text>}
     <Status loading={vouchers.isLoading} error={vouchers.error || claim.error} retry={() => void vouchers.refetch()} />

@@ -33,6 +33,7 @@ export default function DealerDetailScreen() {
   const hasRating = typeof rating === 'number' && Number.isFinite(rating) && (dealer?.reviewCount ?? 0) > 0;
   const ratingLabel = hasRating ? rating.toFixed(1) : 'Chưa có đánh giá';
   const websiteHref = dealerWebsiteHref(detail?.website);
+  const hasContact = !!(detail?.phone?.trim() || detail?.email?.trim() || detail?.website?.trim());
   return <Page title={dealer?.name ?? 'Chi tiết đại lý'} back bodyStyle={{ padding: width < 700 ? 16 : 24, gap: 20 }}>
     <Status loading={query.isLoading} error={query.error} retry={() => void query.refetch()} />
     {dealer && detail && <>
@@ -57,26 +58,25 @@ export default function DealerDetailScreen() {
                 <View accessibilityLabel={hasRating ? `${ratingLabel} trên 5 sao từ ${dealer.reviewCount} đánh giá` : ratingLabel} style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}><Text style={{ color: hasRating ? colors.text : colors.muted, fontSize: 13, fontWeight: hasRating ? '700' : '400' }}>{ratingLabel}</Text><Star size={15} color={hasRating ? '#F59E0B' : colors.muted} fill={hasRating ? '#F59E0B' : 'none'} />{hasRating && <Text style={{ color: colors.muted, fontSize: 13 }}>/ {dealer.reviewCount!.toLocaleString('vi-VN')} đánh giá</Text>}</View>
                 </View>
               </View>
-              <Text style={{ fontSize: 14, color: colors.text, lineHeight: 23, marginTop: 7 }}>{dealer.description || 'Đại lý chưa cập nhật phần giới thiệu.'}</Text>
+              {!!dealer.description?.trim() && <Text style={{ fontSize: 14, color: colors.text, lineHeight: 23, marginTop: 7 }}>{dealer.description}</Text>}
           </View>
         </View>
         <DealerDetailTabs value={activeTab.id} onChange={value => router.setParams({ tab: value })} />
       </View>
       <View nativeID="dealer-detail-panel" role="tabpanel" aria-labelledby={`dealer-tab-${activeTab.id}`}>
-      {activeTab.id === 'products' ? <View style={{ gap: 20 }}><ShopVouchers storeId={dealer.id} limit={4} /><DealerProducts key={dealer.id} storeId={dealer.id} /></View> : activeTab.id === 'promotions' ? <ShopVouchers storeId={dealer.id} showTitle={false} /> : activeTab.id === 'reviews' ? <StoreReviews storeId={dealer.id} /> : activeTab.id === 'about' ? <View style={{ flexDirection: width >= 850 ? 'row' : 'column', gap: 20, alignItems: 'flex-start' }}>
-        <View style={{ flex: 1, width: '100%', padding: 20, borderRadius: 16, backgroundColor: 'white', gap: 16 }}><Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>Chi nhánh công khai</Text>
-          {detail.branches.length ? detail.branches.map(branch => <View key={branch.id} style={{ gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
+      {activeTab.id === 'products' ? <View style={{ gap: 20 }}><ShopVouchers storeId={dealer.id} limit={4} /><DealerProducts key={dealer.id} storeId={dealer.id} /></View> : activeTab.id === 'promotions' ? <ShopVouchers storeId={dealer.id} showTitle={false} hideWhenEmpty={false} /> : activeTab.id === 'reviews' ? <StoreReviews storeId={dealer.id} /> : activeTab.id === 'about' && (detail.branches.length > 0 || hasContact) ? <View style={{ flexDirection: width >= 850 ? 'row' : 'column', gap: 20, alignItems: 'flex-start' }}>
+        {detail.branches.length > 0 && <View style={{ flex: 1, width: '100%', padding: 20, borderRadius: 16, backgroundColor: 'white', gap: 16 }}><Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>Chi nhánh công khai</Text>
+          {detail.branches.map(branch => <View key={branch.id} style={{ gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14 }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>{branch.name}{branch.isMain ? ' · Chi nhánh chính' : ''}</Text>
-            <View style={{ flexDirection: 'row', gap: 7 }}><MapPin size={16} color={colors.primary} /><Text style={{ flex: 1, fontSize: 13, lineHeight: 20, color: colors.muted }}>{branch.address || 'Chưa cập nhật địa chỉ'}</Text></View>
+            {!!branch.address?.trim() && <View style={{ flexDirection: 'row', gap: 7 }}><MapPin size={16} color={colors.primary} /><Text style={{ flex: 1, fontSize: 13, lineHeight: 20, color: colors.muted }}>{branch.address}</Text></View>}
             {!!branch.phone && <Text style={{ color: colors.text, fontSize: 13 }}>Điện thoại: {branch.phone}</Text>}
-          </View>) : <Text style={{ color: colors.muted, fontSize: 13 }}>Đại lý chưa công bố thông tin chi nhánh.</Text>}
-        </View>
-        <View style={{ width: width >= 850 ? 300 : '100%', padding: 20, borderRadius: 16, backgroundColor: 'white', gap: 14 }}><Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>Thông tin liên hệ</Text>
-          {!!detail.phone && <View style={{ flexDirection: 'row', gap: 8 }}><Phone size={16} color={colors.primary} /><Text style={{ flex: 1, color: colors.text }}>{detail.phone}</Text></View>}
-          {!!detail.email && <View style={{ flexDirection: 'row', gap: 8 }}><Mail size={16} color={colors.primary} /><Text style={{ flex: 1, color: colors.text }}>{detail.email}</Text></View>}
-          {!!detail.website && <Text style={{ color: colors.text, fontSize: 13, lineHeight: 22 }}>Website: {websiteHref ? <Link href={websiteHref} target="_blank" rel="noopener noreferrer" accessibilityLabel={`Mở website ${dealer.name}`} style={{ color: colors.primary, textDecorationLine: 'underline' }}>{detail.website}</Link> : detail.website}</Text>}
-          {!detail.phone && !detail.email && !detail.website && <Text style={{ color: colors.muted, fontSize: 13 }}>Đại lý chưa công bố thông tin liên hệ.</Text>}
-        </View>
+          </View>)}
+        </View>}
+        {hasContact && <View style={{ width: width >= 850 ? 300 : '100%', padding: 20, borderRadius: 16, backgroundColor: 'white', gap: 14 }}><Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>Thông tin liên hệ</Text>
+          {!!detail.phone?.trim() && <View style={{ flexDirection: 'row', gap: 8 }}><Phone size={16} color={colors.primary} /><Text style={{ flex: 1, color: colors.text }}>{detail.phone}</Text></View>}
+          {!!detail.email?.trim() && <View style={{ flexDirection: 'row', gap: 8 }}><Mail size={16} color={colors.primary} /><Text style={{ flex: 1, color: colors.text }}>{detail.email}</Text></View>}
+          {!!detail.website?.trim() && <Text style={{ color: colors.text, fontSize: 13, lineHeight: 22 }}>Website: {websiteHref ? <Link href={websiteHref} target="_blank" rel="noopener noreferrer" accessibilityLabel={`Mở website ${dealer.name}`} style={{ color: colors.primary, textDecorationLine: 'underline' }}>{detail.website}</Link> : detail.website}</Text>}
+        </View>}
       </View> : null}
       </View>
     </>}

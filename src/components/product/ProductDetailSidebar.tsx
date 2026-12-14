@@ -19,8 +19,8 @@ export function ProductDetailSidebar({ product, brand, width, children }: { prod
   const openRelated = () => product.sellers?.[0] && product.storeId ? router.push({ pathname: '/dai-ly/[slug]', params: { slug: product.sellers[0].slug, tab: 'products' } }) : openBrand();
   const items = related.data?.items.filter(item => item.id !== product.id).slice(0, 3) ?? [];
   return <View style={{ width, gap: 16 }}>
-    {!product.isService && (product.sellers?.length ? product.sellers.map(seller => <ProductSellerCard key={seller.id} seller={seller} productId={product.id} />) : <View style={detailPanel}><Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>Cửa hàng bán sản phẩm</Text><Text style={{ color: colors.muted, fontSize: 12 }}>Chưa có thông tin cửa hàng bán sản phẩm này.</Text></View>)}
-    {product.isService && <View style={detailPanel}>
+    {!product.isService && product.sellers?.map(seller => <ProductSellerCard key={seller.id} seller={seller} productId={product.id} />)}
+    {product.isService && brand && <View style={detailPanel}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#F6F7FA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{brand?.logoUrl ? <Image source={{ uri: brand.logoUrl }} contentFit="contain" style={{ width: 40, height: 40 }} /> : <Package size={22} color={colors.muted} />}</View>
         <View style={{ flex: 1, gap: 4 }}><Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>{brand?.name ?? 'Thương hiệu sản phẩm'}</Text><Text style={{ fontSize: 11, color: colors.muted }}>Thông tin thương hiệu</Text></View>
@@ -32,11 +32,10 @@ export function ProductDetailSidebar({ product, brand, width, children }: { prod
     <View style={detailPanel}>
       {[{ Icon: BadgeCheck, title: 'Chọn đúng phiên bản', text: 'Giá và tồn kho theo phân loại bạn chọn.' }, { Icon: Truck, title: 'Thông tin giao hàng', text: 'Phí giao hàng được tính khi thanh toán.' }, { Icon: Headphones, title: 'Hỗ trợ mua hàng', text: product.isService ? 'Liên hệ thương hiệu để được tư vấn.' : 'Liên hệ cửa hàng để được tư vấn.' }].map(({ Icon, title, text }) => <View key={title} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}><View style={{ width: 32, height: 32, backgroundColor: '#FFF2F0', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}><Icon size={18} color={colors.primary} /></View><View style={{ flex: 1, gap: 4 }}><Text style={{ fontSize: 12, fontWeight: '600', color: colors.text }}>{title}</Text><Text style={{ color: colors.muted, fontSize: 11, lineHeight: 17 }}>{text}</Text></View></View>)}
     </View>
-    {!product.isService && <View style={detailPanel}>
+    {!product.isService && (items.length > 0 || related.isLoading || !!related.error) && <View style={detailPanel}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}><Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>{product.storeId ? 'Cùng cửa hàng' : 'Cùng thương hiệu'}</Text><Pressable accessibilityRole="button" accessibilityLabel="Xem thêm sản phẩm" onPress={openRelated} style={{ paddingVertical: 8 }}><ArrowRight size={17} color={colors.primary} /></Pressable></View>
       <Status loading={related.isLoading} error={related.error} retry={() => void related.refetch()} />
       {items.map(item => <ProductCard key={item.id} item={item} width={width - 34} compact />)}
-      {!related.isLoading && !related.error && items.length === 0 && <Text style={{ fontSize: 12, color: colors.muted }}>Chưa có sản phẩm khác để hiển thị.</Text>}
     </View>}
     {children}
   </View>;

@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CatalogScreen from '../src/screens/CatalogScreen';
 
 const state = vi.hoisted(() => ({ queries: [] as { queryKey: string[]; enabled?: boolean }[], empty: false, push: vi.fn(), actions: {} as Record<string, () => void> }));
+const missing = vi.hoisted(() => ({ brands: false }));
+beforeEach(() => { missing.brands = false; });
 vi.mock('react-native', () => {
   const Container = ({ children, accessibilityLabel, onPress }: { children: React.ReactNode; accessibilityLabel?: string; onPress?: () => void }) => {
     if (accessibilityLabel && onPress) state.actions[accessibilityLabel] = onPress;
@@ -22,13 +24,13 @@ vi.mock('../src/components/brands/BrandCoverGrid', () => ({ BrandCoverGrid: () =
 vi.mock('../src/components/brands/BrandExplorer', () => ({ BrandExplorer: () => <span>Brand directory</span> }));
 vi.mock('../src/components/common/ui', () => ({
   Page: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
-  Section: () => null, Status: () => null, Button: () => null,
+  Section: ({ title }: { title: string }) => <span>{title}</span>, Status: () => null, Button: () => null,
   Empty: ({ text }: { text: string }) => <span>{text}</span>,
 }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: (options: { queryKey: string[]; enabled?: boolean }) => {
   state.queries.push(options);
   const items = options.queryKey[0] === 'categories' ? state.empty ? [] : [{ id: '108799fa-9459-4d41-944c-3fe17436ba72', name: 'Điện thoại & phụ kiện', slug: 'dien-thoai', parentId: null, imageUrl: '' }, { id: 'phone-child', name: 'Danh mục con QA', slug: 'phone-child', parentId: '108799fa-9459-4d41-944c-3fe17436ba72', imageUrl: '' }]
-    : options.queryKey[0] === 'brands' ? [{ id: 'apple', name: 'Apple' }]
+    : options.queryKey[0] === 'brands' ? missing.brands ? [] : [{ id: 'apple', name: 'Apple' }]
       : options.queryKey[0] === 'products' ? [{ id: 'p1', name: 'Sản phẩm QA', isService: false }]
         : options.queryKey[0] === 'services' ? [{ id: 's1', name: 'Dịch vụ QA', isService: true }] : [];
   return { data: options.queryKey[0] === 'banners' ? [] : { items, totalPages: 1 }, isLoading: false, error: null, refetch: vi.fn() };
@@ -36,6 +38,15 @@ vi.mock('@tanstack/react-query', () => ({ useQuery: (options: { queryKey: string
 beforeEach(() => { state.queries = []; state.empty = false; state.actions = {}; state.push.mockReset(); });
 
 describe('catalog category tab', () => {
+  it('hides absent homepage banners and the entire empty brand section', () => {
+    missing.brands = true;
+    const html = renderToStaticMarkup(<CatalogScreen home />);
+    expect(html).not.toContain('Thương hiệu');
+    expect(html).not.toContain('Chưa có nội dung nổi bật');
+    expect(html).not.toContain('Chưa có thương hiệu');
+    expect(html).not.toContain('Brand covers');
+    expect(html).toContain('Sản phẩm QA');
+  });
   it('opens the search page when a root category is pressed', () => {
     renderToStaticMarkup(<CatalogScreen />);
     state.actions['Danh mục Điện thoại & phụ kiện']();

@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DealerDetailScreen from '../src/screens/DealerDetailScreen';
 
 const routing = vi.hoisted(() => ({ params: { slug: 'dealer-qa', tab: undefined as string | undefined }, setParams: vi.fn(), website: 'https://www.nguyenkim.com/', averageRating: 4 as number | null }));
+const missing = vi.hoisted(() => ({ branches: false, contact: false, description: false }));
+beforeEach(() => { missing.branches = false; missing.contact = false; missing.description = false; });
 vi.mock('expo-router', () => ({ useLocalSearchParams: () => routing.params, router: { setParams: routing.setParams }, Link: ({ children, href, target, rel }: { children: React.ReactNode; href: string; target?: string; rel?: string }) => <a href={href} target={target} rel={rel}>{children}</a> }));
 vi.mock('react-native', () => {
   const Container = ({ children, accessibilityRole, nativeID, ...props }: { children?: React.ReactNode; accessibilityRole?: string; nativeID?: string; [key: string]: unknown }) =>
@@ -20,12 +22,31 @@ vi.mock('../src/stores/auth', () => ({ useAuth: () => null }));
 vi.mock('../src/theme', () => ({ colors: { primary: '#F00', text: '#222', muted: '#777', border: '#EEE' } }));
 vi.mock('../src/services/dealers', () => ({ getDealer: vi.fn() }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: {
-  dealer: { id: 'dealer', name: 'Đại lý QA', description: 'Giới thiệu đại lý', followerCount: 0, productCount: 12, reviewCount: 7, averageRating: routing.averageRating, isVerified: false },
-  branches: [{ id: 'branch', name: 'Chi nhánh QA', address: 'Địa chỉ QA', provinceCode: '79', isMain: true }],
-  phone: '0901234567', email: null, website: routing.website,
+  dealer: { id: 'dealer', name: 'Đại lý QA', description: missing.description ? '   ' : 'Giới thiệu đại lý', followerCount: 0, productCount: 12, reviewCount: 7, averageRating: routing.averageRating, isVerified: false },
+  branches: missing.branches ? [] : [{ id: 'branch', name: 'Chi nhánh QA', address: 'Địa chỉ QA', provinceCode: '79', isMain: true }],
+  phone: missing.contact ? ' ' : '0901234567', email: null, website: missing.contact ? ' ' : routing.website,
 }, isLoading: false, error: null }) }));
 
 describe('dealer detail tabs', () => {
+  it('hides optional branch and contact cards when the store has no published data', () => {
+    routing.params.tab = 'about'; missing.branches = true; missing.contact = true;
+    const html = renderToStaticMarkup(<DealerDetailScreen />);
+    expect(html).not.toContain('Chi nhánh công khai');
+    expect(html).not.toContain('Thông tin liên hệ');
+    expect(html).not.toContain('chưa công bố');
+  });
+  it('keeps contact information without an empty branch card', () => {
+    routing.params.tab = 'about'; missing.branches = true;
+    const html = renderToStaticMarkup(<DealerDetailScreen />);
+    expect(html).not.toContain('Chi nhánh công khai');
+    expect(html).toContain('0901234567');
+  });
+  it('omits a blank store description without a placeholder', () => {
+    missing.description = true;
+    const html = renderToStaticMarkup(<DealerDetailScreen />);
+    expect(html).not.toContain('Giới thiệu đại lý');
+    expect(html).not.toContain('chưa cập nhật phần giới thiệu');
+  });
   it('shows product count and average rating above the store description', () => {
     const html = renderToStaticMarkup(<DealerDetailScreen />);
     expect(html).toContain('12 sản phẩm');
