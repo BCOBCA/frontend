@@ -12,17 +12,20 @@ import { createAuthSchema, registrationRequest, type AuthFormValues } from '../c
 import { useAuth } from '../stores/auth';
 import { colors } from '../theme';
 import { errorMessage } from '../services/api';
+import { GoogleLoginPanel } from '../components/auth/GoogleLoginPanel';
 
 export default function AuthScreen({ register = false }: { register?: boolean }) {
   const [error, setError] = useState<unknown>(null);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { ref: referral, productId, service, aff, registered, chat, storeId, conversationId } = useLocalSearchParams<{ ref?: string; productId?: string; service?: string; aff?: string; registered?: string; chat?: string; storeId?: string; conversationId?: string }>();
   const chatParams = chat === '1' ? { chat, ...(typeof storeId === 'string' ? { storeId } : {}), ...(typeof conversationId === 'string' ? { conversationId } : {}) } : {};
   const schema = createAuthSchema(register);
-  const { control, handleSubmit, setFocus, setValue, reset, formState: { errors, isSubmitting } } = useForm<AuthFormValues>({ resolver: zodResolver(schema), defaultValues: { identifier: '', password: '', fullName: '', confirmPassword: '', referralCode: typeof referral === 'string' ? referral.trim().toUpperCase() : '' } });
+  const { control, handleSubmit, getValues, setFocus, setValue, reset, formState: { errors, isSubmitting } } = useForm<AuthFormValues>({ resolver: zodResolver(schema), defaultValues: { identifier: '', password: '', fullName: '', confirmPassword: '', referralCode: typeof referral === 'string' ? referral.trim().toUpperCase() : '' } });
   useEffect(() => { if (register && typeof referral === 'string') setValue('referralCode', referral.trim().toUpperCase()); }, [referral, register, setValue]);
   const submit = handleSubmit(async values => {
+    if (googleBusy) return;
     setError(null);
     try {
       if (register) {
@@ -32,11 +35,14 @@ export default function AuthScreen({ register = false }: { register?: boolean })
         return;
       }
       await useAuth.getState().login({ identifier: values.identifier, password: values.password, deviceName: 'BCOBCA App' });
-      if (chat === '1') router.replace({ pathname: '/messages', params: { ...(typeof storeId === 'string' ? { storeId } : {}), ...(typeof conversationId === 'string' ? { conversationId } : {}), ...(typeof productId === 'string' ? { productId } : {}) } });
-      else if (typeof productId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId)) router.replace({ pathname: '/product/[id]', params: { id: productId, ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}), ...(typeof referral === 'string' ? { ref: referral } : {}) } });
-      else router.replace('/member');
+      finishLogin();
     } catch (err) { setError(err); }
   });
+  const finishLogin = () => {
+    if (chat === '1') router.replace({ pathname: '/messages', params: { ...(typeof storeId === 'string' ? { storeId } : {}), ...(typeof conversationId === 'string' ? { conversationId } : {}), ...(typeof productId === 'string' ? { productId } : {}) } });
+    else if (typeof productId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId)) router.replace({ pathname: '/product/[id]', params: { id: productId, ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}), ...(typeof referral === 'string' ? { ref: referral } : {}) } });
+    else router.replace('/member');
+  };
   const fields: (keyof AuthFormValues)[] = register ? ['fullName', 'identifier', 'password', 'confirmPassword', 'referralCode'] : ['identifier', 'password'];
   const labels = { fullName: 'Họ và tên', identifier: 'Email hoặc số điện thoại', password: 'Mật khẩu', confirmPassword: 'Xác nhận lại mật khẩu', referralCode: 'Mã giới thiệu (không bắt buộc)' };
   const icons = { fullName: UserRound, identifier: Mail, password: LockKeyhole, confirmPassword: LockKeyhole, referralCode: Gift };
@@ -60,7 +66,7 @@ export default function AuthScreen({ register = false }: { register?: boolean })
           <View style={styles.fields}>
             {fields.map((name, index) => <Controller key={name} control={control} name={name} render={({ field }) => <AuthField
               label={labels[name]} Icon={icons[name]} inputRef={field.ref} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur}
-              error={errors[name]?.message} editable={!isSubmitting} secureTextEntry={name === 'password' || name === 'confirmPassword'}
+              error={errors[name]?.message} editable={!isSubmitting && !googleBusy} secureTextEntry={name === 'password' || name === 'confirmPassword'}
               autoCapitalize={name === 'fullName' ? 'words' : name === 'referralCode' ? 'characters' : 'none'} autoCorrect={false}
               keyboardType={name === 'identifier' ? 'email-address' : 'default'}
               autoComplete={name === 'password' || name === 'confirmPassword' ? register ? 'new-password' : 'current-password' : name === 'identifier' ? 'username' : name === 'fullName' ? 'name' : 'off'}
@@ -71,12 +77,20 @@ export default function AuthScreen({ register = false }: { register?: boolean })
           {!register && <Link href="/forgot-password" asChild><Pressable accessibilityRole="link" style={styles.forgot}><Text style={styles.link}>Quên mật khẩu?</Text></Pressable></Link>}
           {register && <Text style={styles.passwordHint}>Mật khẩu từ 12 ký tự, gồm chữ hoa, chữ thường và số.</Text>}
           {!!error && <Text accessibilityRole="alert" style={styles.error}>{errorMessage(error)}</Text>}
-          <Pressable accessibilityRole="button" accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }} disabled={isSubmitting} onPress={() => void submit()}
+          <Pressable accessibilityRole="button" accessibilityState={{ disabled: isSubmitting || googleBusy, busy: isSubmitting || googleBusy }} disabled={isSubmitting || googleBusy} onPress={() => void submit()}
             style={({ pressed }) => [styles.submit, { opacity: isSubmitting ? 0.65 : pressed ? 0.85 : 1 }]}>
             {isSubmitting ? <ActivityIndicator size="small" color={colors.surface} /> : register ? <UserRoundPlus size={19} color={colors.surface} /> : null}
             <Text style={styles.submitLabel}>{isSubmitting ? 'Đang xử lý...' : register ? 'Đăng ký' : 'Đăng nhập'}</Text>
             {!register && !isSubmitting && <ArrowRight size={19} color={colors.surface} />}
           </Pressable>
+          <GoogleLoginPanel disabled={isSubmitting} onBusyChange={setGoogleBusy} onCredential={async (idToken, password) => {
+            setError(null);
+            let success: boolean;
+            try { success = await useAuth.getState().googleLogin({ idToken, password, referralCode: getValues('referralCode')?.trim() || undefined }); }
+            catch (reason) { throw new Error(errorMessage(reason)); }
+            if (success) finishLogin();
+            return success;
+          }} />
           <View style={styles.footer}>
             <Text style={styles.footerText}>{register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}</Text>
             <Link href={{ pathname: register ? '/login' : '/register', params: { ...chatParams, ...(typeof referral === 'string' ? { ref: referral } : {}), ...(typeof productId === 'string' ? { productId } : {}), ...(service === '1' ? { service } : {}), ...(typeof aff === 'string' ? { aff } : {}) } }} replace asChild><Pressable accessibilityRole="link" style={styles.footerLink}><Text style={[styles.link, styles.strong]}>{register ? 'Đăng nhập' : 'Đăng ký ngay'}</Text></Pressable></Link>

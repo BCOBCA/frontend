@@ -1,10 +1,10 @@
 import { create } from 'zustand';
-import { clearSession, isSessionRejected, loginSession, onSessionExpired, onSessionProfileChanged, registerAccount, restoreSession, signOut } from '../services/api';
+import { clearSession, googleLoginSession, isSessionRejected, loginSession, onSessionExpired, onSessionProfileChanged, registerAccount, restoreSession, signOut } from '../services/api';
 import type { Profile } from '../types/api';
 import { QueryClient } from '@tanstack/react-query';
 
 export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30000 }, mutations: { retry: false } } });
-type AuthState = { user: Profile | null; ready: boolean; restoring: boolean; restoreError: unknown; restore: () => Promise<void>; register: (input: unknown) => Promise<void>; login: (input: unknown) => Promise<void>; logout: () => Promise<void>; update: (user: Profile) => void };
+type AuthState = { user: Profile | null; ready: boolean; restoring: boolean; restoreError: unknown; restore: () => Promise<void>; register: (input: unknown) => Promise<void>; login: (input: unknown) => Promise<void>; googleLogin: (input: { idToken: string; password?: string; referralCode?: string }) => Promise<boolean>; logout: () => Promise<void>; update: (user: Profile) => void };
 let restoreInFlight: Promise<void> | null = null;
 export const useAuth = create<AuthState>((set) => ({
   user: null, ready: false, restoring: false, restoreError: null,
@@ -23,6 +23,12 @@ export const useAuth = create<AuthState>((set) => ({
     return restoreInFlight;
   },
   register: registerAccount,
+  googleLogin: async (input: { idToken: string; password?: string; referralCode?: string }) => {
+    const result = await googleLoginSession(input);
+    if (!result) return false;
+    queryClient.clear(); set({ user: result.user, ready: true, restoreError: null });
+    return true;
+  },
   login: async (input) => {
     const result = await loginSession(input);
     queryClient.clear(); set({ user: result.user, ready: true, restoreError: null });

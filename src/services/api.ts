@@ -23,7 +23,7 @@ let restoring: Promise<AuthResult | null> | null = null;
 let expired: () => void = () => {};
 let profileChanged: (profile: Profile) => void = () => {};
 let sessionQueue: Promise<unknown> = Promise.resolve();
-const publicAuthPaths = new Set(['/auth/login', '/auth/register', '/auth/refresh', '/auth/session', '/auth/logout', '/auth/forgot-password', '/auth/reset-password', '/auth/verify-email']);
+const publicAuthPaths = new Set(['/auth/login', '/auth/register', '/auth/refresh', '/auth/session', '/auth/logout', '/auth/forgot-password', '/auth/reset-password', '/auth/verify-email', '/auth/password-reset/verify-code', '/auth/password-reset/complete']);
 export const onSessionExpired = (callback: () => void) => { expired = callback; };
 export const onSessionProfileChanged = (callback: (profile: Profile) => void) => { profileChanged = callback; };
 export function isSessionRejected(error: unknown): boolean {
@@ -57,6 +57,16 @@ export function loginSession(input: unknown): Promise<AuthResult> {
   return withSessionLock(async () => {
     const reply = await transport.post<Envelope<AuthResult>>('/auth/login', input);
     return acceptSession(reply.data.data, true);
+  });
+}
+export function googleLoginSession(input: { idToken: string; application?: 'buyer'; password?: string; referralCode?: string }): Promise<AuthResult | null> {
+  return withSessionLock(async () => {
+    const reply = await transport.post<Envelope<AuthResult | { requiresPassword: true }>>('/auth/google', {
+      ...input, application: 'buyer', deviceName: 'BCOBCA App', ...await registrationDeviceEvidence(),
+    });
+    const result = reply.data.data;
+    if ('requiresPassword' in result) return null;
+    return acceptSession(result, true);
   });
 }
 function assertSessionGeneration(generation: number) {

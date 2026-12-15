@@ -14,6 +14,33 @@ vi.mock('axios', async importOriginal => {
 
 const profile = (id: string, fullName = 'Test user') => ({ id, accountId: id, email: `${id}@example.com`, phone: '', fullName, nickname: '', avatarUrl: '', referralCode: 'TEST', roles: ['Customer'] });
 const authReply = { success: true, data: { accessToken: 'new-access-token', refreshToken: null, user: profile('test-user') } };
+it('shows the backend mail error during password recovery instead of the generic Axios status', async () => {
+  const api = await import('../src/services/api');
+  const { PasswordRecoveryFlow } = await import('../src/features/password-recovery');
+  new MockAdapter(state.clients[1]).onPost('/auth/forgot-password').reply(503, {
+    success: false, message: 'Dịch vụ email chưa được cấu hình', data: null, errors: null,
+  });
+  const flow = new PasswordRecoveryFlow((path, input) => api.request('POST', path, input), vi.fn(), api.errorMessage);
+  await flow.requestCode('buyer@example.test');
+  expect(flow.state).toMatchObject({ step: 'email', busy: false, error: 'Dịch vụ email chưa được cấu hình' });
+});
+it('accepts Google authentication through the existing session and cookie transport', async () => {
+  const api = await import('../src/services/api'); const changed = vi.fn(); api.onSessionProfileChanged(changed);
+  const transport = new MockAdapter(state.clients[0]);
+  transport.onPost('/auth/google').reply(config => {
+    expect(config.withCredentials).toBe(true);
+    expect(JSON.parse(config.data)).toMatchObject({ idToken: 'google-token', application: 'buyer', registrationPlatform: 'web' });
+    return [200, authReply];
+  });
+  await expect(api.googleLoginSession({ idToken: 'google-token', application: 'buyer' })).resolves.toEqual(authReply.data);
+  expect(changed).toHaveBeenCalledWith(authReply.data.user);
+});
+it('does not accept a session when Google requires the existing account password', async () => {
+  const api = await import('../src/services/api'); const changed = vi.fn(); api.onSessionProfileChanged(changed);
+  new MockAdapter(state.clients[0]).onPost('/auth/google').reply(200, { success: true, data: { requiresPassword: true } });
+  await expect(api.googleLoginSession({ idToken: 'google-token' })).resolves.toBeNull();
+  expect(changed).not.toHaveBeenCalled();
+});
 beforeEach(() => { vi.unstubAllGlobals(); vi.resetModules(); state.clients.length = 0; state.deleted.mockClear(); process.env.EXPO_PUBLIC_API_BASE_URL = 'http://localhost:5000/api'; });
 afterEach(() => { vi.useRealTimers(); });
 
