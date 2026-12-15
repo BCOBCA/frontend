@@ -37,16 +37,16 @@ export function PasswordRecoveryCard({ step, email, busy, onBack, children, supp
   </View>;
 }
 
-export function RecoveryField({ label, kind = 'email', ...props }: TextInputProps & { label: string; kind?: 'email' | 'code' | 'password' }) {
+export function RecoveryField({ label, kind = 'email', compact = false, ...props }: TextInputProps & { label: string; kind?: 'email' | 'code' | 'password'; compact?: boolean }) {
   const [focused, setFocused] = useState(false), [visible, setVisible] = useState(false);
   const Icon = kind === 'email' ? Mail : kind === 'code' ? ShieldCheck : LockKeyhole;
   return <View style={recoveryStyles.field}>
-    <Text style={recoveryStyles.label}>{label}</Text>
-    <View style={[recoveryStyles.inputRow, focused && recoveryStyles.focused, props.editable === false && { opacity: .65 }]}>
-      <Icon size={18} color="#677382" />
+    <Text style={[recoveryStyles.label, compact && { fontSize: 12 }]}>{label}</Text>
+    <View style={[recoveryStyles.inputRow, compact && { minHeight: 38, paddingLeft: 12, gap: 8 }, focused && recoveryStyles.focused, props.editable === false && { opacity: .65 }]}>
+      <Icon size={compact ? 16 : 18} color="#677382" />
       <TextInput {...props} accessibilityLabel={label} secureTextEntry={kind === 'password' && !visible} placeholderTextColor="#8B95A4"
-        style={[recoveryStyles.input, kind === 'code' && recoveryStyles.codeInput, props.style]} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
-      {kind === 'password' && <Pressable accessibilityRole="button" accessibilityLabel={`${visible ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`} disabled={props.editable === false} onPress={() => setVisible(value => !value)} style={recoveryStyles.visibility}>
+        style={[recoveryStyles.input, compact && { minHeight: 36, paddingVertical: 8, fontSize: 13, lineHeight: 18 }, kind === 'code' && recoveryStyles.codeInput, props.style]} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+      {kind === 'password' && <Pressable accessibilityRole="button" accessibilityLabel={`${visible ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`} disabled={props.editable === false} onPress={() => setVisible(value => !value)} style={[recoveryStyles.visibility, compact && { minHeight: 36 }]}>
         {visible ? <Eye size={17} color="#677382" /> : <EyeOff size={17} color="#677382" />}
       </Pressable>}
     </View>

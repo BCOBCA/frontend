@@ -1,0 +1,33 @@
+import { Platform, StyleSheet } from 'react-native';
+
+const fontFamily = Platform.OS === 'web' ? '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' : Platform.OS === 'ios' ? 'System' : 'sans-serif';
+export const changeStyles = StyleSheet.create({
+  scene: { flex: 1, paddingHorizontal: 16, paddingVertical: 24, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FCF7FC' },
+  card: { width: '100%', maxWidth: 660, flexDirection: 'row', borderWidth: 1, borderColor: '#FFFFFF', borderRadius: 22, backgroundColor: '#FFFFFF', overflow: 'hidden', boxShadow: '0 12px 36px #522F551A' },
+  stacked: { flexDirection: 'column', maxWidth: 400 },
+  artPanel: { width: '30%', minHeight: 460, backgroundColor: '#FFF1F6', justifyContent: 'center', alignItems: 'center' },
+  image: { width: '100%', height: 240 }, mobileArt: { width: '100%', minHeight: 0, height: 104 }, mobileImage: { width: 132, height: 104 },
+  panel: { flex: 1, minWidth: 0, padding: 24 }, mobilePanel: { padding: 18 },
+  title: { fontFamily, fontSize: 24, fontWeight: '800', lineHeight: 30, color: '#202530', letterSpacing: -.5 },
+  description: { fontFamily, fontSize: 12, lineHeight: 18, color: '#697080', marginTop: 4, marginBottom: 16 },
+  form: { gap: 12 }, strengthRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: -4 },
+  bars: { flex: 1, flexDirection: 'row', gap: 4 }, bar: { height: 4, flex: 1, borderRadius: 2, backgroundColor: '#DDE0E6' },
+  strengthText: { fontFamily, fontSize: 10, lineHeight: 16, color: '#737B89' },
+  policy: { backgroundColor: '#EAF3FF', borderRadius: 10, padding: 10, gap: 3, marginTop: -2 },
+  ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 }, policyTitle: { fontFamily, fontSize: 12, fontWeight: '600', color: '#344054', marginBottom: 3 },
+  rule: { fontFamily, fontSize: 11, lineHeight: 16, color: '#344054', flexShrink: 1 },
+  actions: { flexDirection: 'row', gap: 12, marginTop: 4 },
+  cancel: { minHeight: 40, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: '#FB4357', flex: 1, alignItems: 'center', justifyContent: 'center' },
+  cancelText: { fontFamily, fontSize: 13, fontWeight: '600', color: '#DF2037' },
+  save: { minHeight: 40, borderRadius: 8, backgroundColor: '#E52637', flex: 1.6, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  saveText: { fontFamily, fontSize: 13, fontWeight: '700', color: '#FFFFFF' }, disabled: { opacity: .55 },
+  error: { fontFamily, fontSize: 12, lineHeight: 18, color: '#BB2034' }, note: { fontFamily, fontSize: 11, lineHeight: 17, color: '#737B89', textAlign: 'center' },
+  backdrop: { flex: 1, backgroundColor: '#1D142D80', padding: 20, justifyContent: 'center', alignItems: 'center' },
+  dialog: { width: '100%', maxWidth: 420, padding: 24, borderRadius: 22, backgroundColor: '#FFFFFF', gap: 18 },
+  dialogTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  dialogTitle: { fontFamily, fontSize: 22, lineHeight: 29, fontWeight: '800', color: '#202530', flexShrink: 1 },
+  close: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center', borderRadius: 20, backgroundColor: '#FFF1F5' },
+  dialogText: { fontFamily, fontSize: 13, lineHeight: 21, color: '#697080' },
+  otpInput: { fontFamily, borderWidth: 1, borderColor: '#CFD7E5', borderRadius: 10, minHeight: 54, padding: 12, textAlign: 'center', fontSize: 25, letterSpacing: 8, color: '#202530', backgroundColor: '#F6F8FE' },
+  resend: { minHeight: 40, alignItems: 'center', justifyContent: 'center' }, resendText: { fontFamily, color: '#CB2034', fontSize: 13, fontWeight: '600', textAlign: 'center' },
+});
