@@ -50,6 +50,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
+    "test:web-app": "node --experimental-strip-types --test tests/web-app-install.node-test.mjs tests/web-app-assets.node-test.mjs",
     "build": "expo export --platform web"
   },
   "private": true

@@ -13,6 +13,7 @@ import { colors, money, styles as s } from '../../src/theme';
 import { request } from '../../src/services/api';
 import { useAuth } from '../../src/stores/auth';
 import type { Membership, UserWallet } from '../../src/types/api';
+import { WebAppInstallButton } from '../../src/components/WebAppInstallButton';
 
 const menu = [ ['Đơn hàng của tôi', ReceiptText, '/orders'], ['Ưu đãi của tôi', TicketPercent, '/my-offers'], ['Sản phẩm Affiliate', Package, '/affiliate-products'], ['Bảng xếp hạng lượt giới thiệu', Medal, '/leaderboard'], ['Cá nhân', UserRound, '/profile'], ['Sản phẩm yêu thích', Heart, '/favorites'], ['Phản hồi và hỗ trợ', MessageSquare, '/feedback'], ['Danh sách địa chỉ', MapPin, '/addresses'], ['Điều khoản và chính sách', FileText, '/info/policy'], ['Chính sách Affiliate', FileText, '/info/affiliate'], ['Chính sách giới thiệu bạn bè', FileText, '/info/referral'], ['Về chúng tôi', Info, '/info/about'] ] as const;
 const statuses = [ ['Chờ xác nhận', Clock, 'PENDING'], ['Chờ giao hàng', Package, 'CONFIRMED'], ['Đang giao', Truck, 'SHIPPING'], ['Hoàn thành', CircleCheck, 'COMPLETED'] ] as const;
@@ -79,6 +80,7 @@ export default function Member() {
       </Pressable>}
     </View>)}</View>
     <View>{menu.map(([label, Icon, route]) => <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={() => router.push(route)} style={[s.row, s.line, { minHeight: 52, paddingHorizontal: 16, gap: 12 }]}><Icon color={colors.text} size={22} strokeWidth={1.7} /><Text style={[s.body, { flex: 1 }]}>{label}</Text><ChevronRight size={18} color={colors.muted} /></Pressable>)}</View>
+    <WebAppInstallButton />
     <Status error={logout.error} />
     {user?.roles.some(role => role === 'Admin' || role === 'SuperAdmin') && <View style={s.padded}><Button title="Quản lý khuyến mãi" outline onPress={() => router.push('/admin-vouchers')} /></View>}
     {user && <View style={s.padded}><Button title="Đăng xuất" disabled={logout.isPending} outline onPress={() => logout.mutate()} /></View>}

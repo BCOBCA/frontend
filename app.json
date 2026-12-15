@@ -21,8 +21,9 @@
       "package": "com.bcobca.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png",
-      "output": "single"
+      "favicon": "./assets/web-favicon.png",
+      "output": "single",
+      "name": "Báo chí Online BCA"
     },
     "plugins": [
       ["expo-notifications", { "defaultChannel": "orders", "color": "#DF403B" }],
