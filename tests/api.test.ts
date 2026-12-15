@@ -45,6 +45,32 @@ beforeEach(() => { vi.unstubAllGlobals(); vi.resetModules(); state.clients.lengt
 afterEach(() => { vi.useRealTimers(); });
 
 describe('API session recovery', () => {
+  it('does not immediately rotate a newly issued short-lived token on every request', async () => {
+    vi.useFakeTimers();
+    const api = await import('../src/services/api');
+    await api.acceptSession({ ...authReply.data, expiresAt: new Date(Date.now() + 30000).toISOString() });
+    const transport = new MockAdapter(state.clients[0]); const client = new MockAdapter(state.clients[1]);
+    transport.onPost('/auth/refresh').reply(200, authReply);
+    client.onGet('/auth/me').reply(200, { success: true, data: 'ok' });
+    await api.request('GET', '/auth/me'); await api.ensureFreshSession();
+    expect(transport.history.post).toHaveLength(0);
+  });
+
+  it('keeps a still-valid access token usable after a temporary proactive refresh failure', async () => {
+    vi.useFakeTimers();
+    const api = await import('../src/services/api'); const expired = vi.fn(); api.onSessionExpired(expired);
+    await api.acceptSession({ ...authReply.data, expiresAt: new Date(Date.now() + 120000).toISOString() });
+    await vi.advanceTimersByTimeAsync(61000);
+    const transport = new MockAdapter(state.clients[0]); const client = new MockAdapter(state.clients[1]);
+    transport.onPost('/auth/refresh').reply(503);
+    client.onGet('/auth/me').reply(200, { success: true, data: 'ok' });
+    await expect(api.request('GET', '/auth/me')).resolves.toBe('ok');
+    await expect(api.request('GET', '/auth/me')).resolves.toBe('ok');
+    expect(transport.history.post).toHaveLength(1); expect(expired).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(60000);
+    await expect(api.request('GET', '/auth/me')).rejects.toMatchObject({response:{status:503}});
+    expect(client.history.get).toHaveLength(2);
+  });
   it('allows a longer upload timeout without changing normal requests', async () => {
     const api = await import('../src/services/api');
     await api.acceptSession(authReply.data);
@@ -77,6 +103,7 @@ describe('API session recovery', () => {
     const transport = new MockAdapter(state.clients[0]); const client = new MockAdapter(state.clients[1]);
     transport.onPost('/auth/refresh').reply(200, { ...authReply, data: { ...authReply.data, expiresAt: '2026-11-12T02:15:00Z' } });
     client.onGet('/auth/me').reply(200, { success: true, data: 'ok' });
+    await vi.advanceTimersByTimeAsync(15001);
     await expect(api.request('GET', '/auth/me')).resolves.toBe('ok');
     expect(transport.history.post).toHaveLength(1);
     expect(client.history.get).toHaveLength(1);
@@ -123,12 +150,14 @@ describe('API session recovery', () => {
   });
 
   it('coalesces proactive refresh for simultaneous requests and preserves private cache', async () => {
+    vi.useFakeTimers();
     const api = await import('../src/services/api'); const { queryClient } = await import('../src/stores/auth');
     await api.acceptSession({ ...authReply.data, expiresAt: new Date(Date.now() + 30_000).toISOString() });
     queryClient.setQueryData(['private-data'], 'retained');
     const transport = new MockAdapter(state.clients[0]); const client = new MockAdapter(state.clients[1]);
     transport.onPost('/auth/refresh').reply(200, { ...authReply, data: { ...authReply.data, expiresAt: new Date(Date.now() + 900_000).toISOString() } });
     client.onGet('/auth/me').reply(200, { success: true, data: 'ok' });
+    await vi.advanceTimersByTimeAsync(15001);
     expect(await Promise.all([api.request('GET', '/auth/me'), api.request('GET', '/auth/me'), api.ensureFreshSession()])).toEqual(['ok', 'ok', undefined]);
     expect(transport.history.post).toHaveLength(1); expect(queryClient.getQueryData(['private-data'])).toBe('retained');
   });

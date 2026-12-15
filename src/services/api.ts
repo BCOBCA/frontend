@@ -14,6 +14,7 @@ const client = create({ baseURL, withCredentials: true, timeout: 15000, headers:
 type SessionRequestConfig = InternalAxiosRequestConfig & { retried?: boolean; sessionUserIdAtStart?: string | null; sessionGenerationAtStart?: number };
 let accessToken: string | null = null;
 let accessTokenExpiresAt = 0;
+let refreshAt = 0;
 let sessionUserId: string | null = null;
 let sessionGeneration = 0;
 let refreshRetryAt = 0;
@@ -43,13 +44,14 @@ export async function acceptSession(result: AuthResult, allowIdentityChange = fa
   if (allowIdentityChange) sessionGeneration++;
   accessToken = result.accessToken;
   accessTokenExpiresAt = result.expiresAt ? Date.parse(result.expiresAt) : 0;
+  refreshAt = accessTokenExpiresAt ? accessTokenExpiresAt - Math.min(60000, Math.max(0, accessTokenExpiresAt - Date.now()) / 2) : 0;
   refreshRetryAt = 0; refreshFailure = null;
   sessionUserId = result.user.id;
   if (result.refreshToken) await saveRefreshToken(result.refreshToken);
   profileChanged(result.user);
   return result;
 }
-export async function clearSession() { sessionGeneration++; accessToken = null; accessTokenExpiresAt = 0; sessionUserId = null; refreshRetryAt = 0; refreshFailure = null; await deleteRefreshToken(); }
+export async function clearSession() { sessionGeneration++; accessToken = null; accessTokenExpiresAt = 0; refreshAt = 0; sessionUserId = null; refreshRetryAt = 0; refreshFailure = null; await deleteRefreshToken(); }
 export async function registerAccount(input: unknown): Promise<void> {
   await transport.post('/auth/register', { ...(input as Record<string,unknown>),...await registrationDeviceEvidence() });
 }
@@ -114,7 +116,7 @@ export function refreshSession(): Promise<AuthResult> {
 export async function ensureFreshSession(): Promise<void> {
   if (!accessToken || !sessionUserId) return;
   if (refreshing) { await refreshing; return; }
-  if (accessTokenExpiresAt && Date.now() >= accessTokenExpiresAt - 60_000) await refreshSession();
+  if (refreshAt && Date.now() >= refreshAt) await refreshSession();
 }
 export function restoreSession(): Promise<AuthResult | null> {
   const generation = sessionGeneration;
@@ -130,7 +132,13 @@ client.interceptors.request.use(async config => {
   if (sessionConfig.sessionGenerationAtStart === undefined) sessionConfig.sessionGenerationAtStart = sessionGeneration;
   assertSessionGeneration(sessionConfig.sessionGenerationAtStart);
   if (sessionConfig.sessionUserIdAtStart !== sessionUserId) throw new Error('Yêu cầu thuộc phiên đăng nhập trước. Vui lòng thực hiện lại.');
-  if (!publicAuthPaths.has(config.url?.split('?')[0] ?? '')) await ensureFreshSession();
+  if (!publicAuthPaths.has(config.url?.split('?')[0] ?? '')) {
+    try { await ensureFreshSession(); }
+    catch (error) {
+      assertSessionGeneration(sessionConfig.sessionGenerationAtStart);
+      if (!accessToken || !accessTokenExpiresAt || accessTokenExpiresAt <= Date.now()) throw error;
+    }
+  }
   assertSessionGeneration(sessionConfig.sessionGenerationAtStart);
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
   return sessionConfig;
