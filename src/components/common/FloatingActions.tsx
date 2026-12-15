@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
-import { router, usePathname } from 'expo-router';
+import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Linking from 'expo-linking';
 import { Headphones, Share2 } from 'lucide-react-native';
 import { colors } from '../../theme';
 import { DESKTOP_HEADER_WIDTH } from '../../navigation/tabs';
 import { SupportPopover, type SupportAction } from './SupportPopover';
-import { SharePopup } from './SharePopup';
+import { TrackedSharePopup } from './TrackedSharePopup';
 
 export function FloatingActions() {
   const pathname = usePathname();
-  return <RouteFloatingActions key={pathname} pathname={pathname} />;
+  const params = useGlobalSearchParams<{ service?: string; ref?: string; aff?: string }>();
+  const service = typeof params.service === 'string' ? params.service : undefined;
+  return <RouteFloatingActions key={`${pathname}:${service ?? ''}`} pathname={pathname} service={service}
+    referral={typeof params.ref === 'string' ? params.ref : undefined} affiliate={typeof params.aff === 'string' ? params.aff : undefined} />;
 }
 
-function RouteFloatingActions({ pathname }: { pathname: string }) {
+function RouteFloatingActions({ pathname, service, referral, affiliate }: { pathname: string; service?: string; referral?: string; affiliate?: string }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [panel, setPanel] = useState<'support' | 'share' | null>(null);
@@ -37,6 +39,6 @@ function RouteFloatingActions({ pathname }: { pathname: string }) {
       </Pressable>)}
     </View>
     {panel === 'support' && <SupportPopover bottom={Math.min(bottom + 110, Math.max(16, height - 360))} message={message} onClose={() => setPanel(null)} onSelect={select} />}
-    {panel === 'share' && <SharePopup url={Linking.createURL(pathname)} onClose={() => setPanel(null)} />}
+    {panel === 'share' && <TrackedSharePopup pathname={pathname} service={service} referral={referral} affiliate={affiliate} onClose={() => setPanel(null)} />}
   </>;
 }

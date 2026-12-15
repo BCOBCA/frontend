@@ -6,7 +6,7 @@ import { SharePopup } from '../src/components/common/SharePopup';
 
 const state = vi.hoisted(() => ({ actions: {} as Record<string, () => unknown>, disabled: {} as Record<string, boolean>, close: () => {}, encode: vi.fn(() => '<svg/>'), copy: vi.fn(async () => true), share: vi.fn(async () => ({})) }));
 vi.mock('react-native', () => ({
-  View: 'div', Text: 'span', ScrollView: 'div', StyleSheet: { create: (s: unknown) => s },
+  View: 'div', Text: 'span', ScrollView: 'div', ActivityIndicator: () => <span>Loading</span>, StyleSheet: { create: (s: unknown) => s },
   useWindowDimensions: () => ({ width: 320, height: 568 }),
   Platform: { OS: 'ios' }, Share: { share: state.share },
   Modal: ({ children, onRequestClose }: { children: React.ReactNode; onRequestClose: () => void }) => { state.close = onRequestClose; return <div role="dialog">{children}</div>; },
@@ -51,4 +51,17 @@ it('automatically uses an available short URL for QR, copying and sharing', asyn
 it('dismisses sharing with the close button and platform Back/Escape', () => {
   const close = vi.fn(); renderToStaticMarkup(<SharePopup url="https://bca.example/" onClose={close} />);
   state.actions['Đóng chia sẻ'](); state.close(); expect(close).toHaveBeenCalledTimes(2);
+});
+it('does not generate a QR or allow copying during loading, errors or guest login', () => {
+  for (const props of [{ loading:true },{ error:'Không thể lấy link' },{ onLogin:vi.fn() }]) {
+    state.encode.mockClear();
+    renderToStaticMarkup(<SharePopup url="" onClose={vi.fn()} {...props}/>);
+    expect(state.encode).not.toHaveBeenCalled();expect(state.disabled['Copy link']).toBe(true);expect(state.disabled['Chia sẻ ngay']).toBe(true);
+  }
+});
+it('labels product affiliate sharing distinctly and keeps QR/copy on the exact aff link', async () => {
+  const url='https://baochibca.ankt.vn/product/11111111-1111-4111-8111-111111111111?aff=OWNER-AFF';
+  const html=renderToStaticMarkup(<SharePopup kind="affiliate" url={url} onClose={vi.fn()}/>);
+  expect(html).toContain('Chia sẻ sản phẩm Affiliate');expect(html).not.toContain('Cả hai cùng');
+  expect(state.encode).toHaveBeenCalledWith(expect.objectContaining({text:url}));await state.actions['Copy link']();expect(state.copy).toHaveBeenCalledWith(url);
 });
