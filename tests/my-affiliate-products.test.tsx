@@ -20,7 +20,7 @@ vi.mock('@tanstack/react-query', () => ({
 }));
 vi.mock('../src/components/common/ui', () => ({ Page: ({ children }: { children: React.ReactNode }) => <main>{children}</main>, Button: () => null, Status: () => null, LoginNotice: () => <p>Login required</p> }));
 vi.mock('../src/components/affiliate/AffiliateCategoryStrip', () => ({ AffiliateCategoryStrip: () => null }));
-vi.mock('../src/components/affiliate/ShareLinkActions', () => ({ ShareLinkActions: () => null }));
+vi.mock('../src/components/affiliate/AffiliateProductSharePopup', () => ({ AffiliateProductSharePopup: () => null }));
 vi.mock('../src/components/affiliate/AffiliateCatalogGrid', () => ({ AffiliateCatalogGrid: (props: NonNullable<typeof state.grid>) => { state.grid = props; return <p>Shared product cards</p>; } }));
 beforeEach(() => { vi.clearAllMocks(); state.user = { id: 'me' }; state.grid = null; });
 it('uses shared cards and generates a product affiliate link when Share is clicked', async () => {

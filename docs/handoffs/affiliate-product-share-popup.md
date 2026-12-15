@@ -1,0 +1,8 @@
+# Affiliate product sharing popup
+
+- MyAffiliateProductsScreen keeps the selected AffiliateProduct with its generated URL and renders AffiliateProductSharePopup. Existing link POST and eligibility checks are unchanged.
+- Compact header/X, actual product image with fallback/name/current price/estimated commission, selectable full marketing URL, invalid-link warning and copy/share actions. No bottom Close action. A sibling full-screen backdrop dismisses; dialog content does not bubble to it. Native request-close also dismisses.
+- Invalid URLs disable both actions using existing publicShareUrl validation. Existing copyPublicLink/sharePublicLink retain aff, browser clipboard fallback, cancellation handling and duplicate-action guard. No backend change or domain rebasing.
+- Verification: new behavioral suite failed before implementation, then 16 focused tests and all 833 FE tests passed. TypeScript, scoped ESLint, Expo web export and whitespace checks passed.
+- Isolated fake-data browser: inside content click keeps modal open, exact aff URL copied, unsupported sharing falls back to copy, X dismisses, backdrop receives outside hit targets and Enter on focused backdrop dismisses; invalid localhost link warns and disables both actions. No overflow at CSS width 320; desktop screenshot checked; final console clean. Browser tool centers element clicks, so full-screen backdrop click targeted dialog center; outside hit-testing plus backdrop activation and unit handler tests verify dismissal separately. No real API/clipboard/affiliate writes. Actual OS sharing was not exercised.
+- No commit or deployment. Local ignored .tools/affiliate-popup-ui preview stopped.
